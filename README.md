@@ -6,7 +6,11 @@
 
 حلي https://hindtahri21-create.github.io/NAVY/ من أي PC ولا تليفون. كتبدا بالمكتب التجريبي، والمفتاح كيتحط من **Settings**. البيانات كتبقى فداك البراوزر بوحدو، ديري **Save backup** ديما.
 
-الكود ديالها ف `docs/`. إلا بدلتي `navy/config.py` ولا `static/`، شغلي `python tools/build_web.py`.
+المكتب 3D: وركي على أي موظف باش تقربي ليه، تبدلي الستايل ديالو، تحركي الأغراض، وتلعبي معاه.
+
+الكود ديالها ف `docs/` (المكتب 3D ف `docs/office/`). إلا بدلتي `navy/config.py`، شغلي `python tools/build_web.py`.
+
+النماذج البشرية مبنية على MakeHuman (CC0)، والمكتبة three.js (MIT).
 
 # نسخة الـPC (Python)
 

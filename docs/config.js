@@ -362,40 +362,89 @@ window.NAVY_CONFIG = {
   5,
   7
  ],
+ "DEPOSIT": 0.5,
  "TEAM": {
   "ceo": {
    "title": "CEO",
    "duty": "Sets prices, approves work, reports to the founder",
    "rank": 2,
-   "points": 300
+   "points": 300,
+   "job": "ceo"
   },
   "researcher": {
    "title": "Researcher",
-   "duty": "Finds real businesses and checks their websites"
+   "duty": "Finds real businesses and checks their websites",
+   "job": "researcher"
   },
   "sales": {
    "title": "Sales manager",
-   "duty": "Writes one personal email per company"
+   "duty": "Writes one personal email per company",
+   "job": "sales"
   },
   "writer": {
    "title": "Content writer",
-   "duty": "Writes the texts of client websites"
+   "duty": "Writes the texts of client websites",
+   "job": "writer"
   },
   "designer": {
    "title": "Web designer",
-   "duty": "Chooses the look of each website"
+   "duty": "Chooses the look of each website",
+   "job": "designer"
   },
   "developer": {
    "title": "Developer",
-   "duty": "Builds the website pages"
+   "duty": "Builds the website pages",
+   "job": "developer"
   },
   "qa": {
    "title": "Quality control",
-   "duty": "Checks every email and website"
+   "duty": "Checks every email and website",
+   "job": "qa"
   },
   "accountant": {
    "title": "Accountant",
-   "duty": "Records payments and prepares invoices"
+   "duty": "Records payments and prepares invoices",
+   "job": "accountant"
+  },
+  "researcher2": {
+   "title": "Market scout",
+   "duty": "Finds real businesses and checks their websites",
+   "job": "researcher"
+  },
+  "sales2": {
+   "title": "Sales executive",
+   "duty": "Writes one personal email per company",
+   "job": "sales"
+  },
+  "sales3": {
+   "title": "Sales executive",
+   "duty": "Writes one personal email per company",
+   "job": "sales"
+  },
+  "writer2": {
+   "title": "Copywriter",
+   "duty": "Writes the texts of client websites",
+   "job": "writer"
+  },
+  "designer2": {
+   "title": "Art director",
+   "duty": "Chooses the look of each website",
+   "job": "designer"
+  },
+  "developer2": {
+   "title": "Front-end developer",
+   "duty": "Builds the website pages",
+   "job": "developer"
+  },
+  "qa2": {
+   "title": "Quality analyst",
+   "duty": "Checks every email and website",
+   "job": "qa"
+  },
+  "care": {
+   "title": "Client care",
+   "duty": "Prepares the next message for companies that said yes",
+   "job": "care"
   }
  },
  "NAMES": [
@@ -404,25 +453,63 @@ window.NAVY_CONFIG = {
   "Leo",
   "Nora",
   "Iris",
-  "Ravi",
-  "Sora",
+  "Theo",
   "Omar",
-  "Luna",
-  "Kenji",
   "Alma",
+  "Kenji",
+  "Luna",
+  "Tariq",
   "Hugo",
-  "Zaid",
+  "Idris",
+  "Tara",
+  "Vera",
+  "Dina",
+  "Elif",
+  "Marco",
+  "Salma",
+  "Jonas",
+  "Priya",
+  "Sami",
+  "Noor",
+  "Felix",
+  "Hana",
+  "Bruno",
+  "Maya",
+  "Ravi",
   "Clara",
   "Milo",
-  "Dina",
-  "Theo",
   "Yuna",
-  "Sami",
-  "Vera",
-  "Nilo",
+  "Zaid",
   "Aya",
   "Remy",
-  "Tara"
+  "Ines",
+  "Nilo",
+  "Zoe",
+  "Karim",
+  "Leila",
+  "Otto"
+ ],
+ "WOMEN": [
+  "Mira",
+  "Nora",
+  "Iris",
+  "Alma",
+  "Luna",
+  "Tara",
+  "Vera",
+  "Dina",
+  "Elif",
+  "Salma",
+  "Priya",
+  "Noor",
+  "Hana",
+  "Maya",
+  "Clara",
+  "Yuna",
+  "Aya",
+  "Ines",
+  "Zoe",
+  "Leila"
  ],
  "POINTS": {
   "won": {
@@ -430,7 +517,8 @@ window.NAVY_CONFIG = {
    "who": {
     "sales": 50,
     "ceo": 50,
-    "researcher": 50
+    "researcher": 50,
+    "care": 50
    }
   },
   "delivered": {
@@ -464,7 +552,6 @@ window.NAVY_CONFIG = {
    "who": -50
   }
  },
- "DEPOSIT": 0.5,
  "CHEER": [
   "Good work so far. One careful, honest job at a time is how you reach the next rank.",
   "The last result was strong. Do it again, with the same care for facts.",
