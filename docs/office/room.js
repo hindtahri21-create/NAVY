@@ -1,8 +1,8 @@
 // Everything in the building that moves, lights up or can be changed: signs, doors, coffee machine, food, the founder's desk.
-import * as T from '../vendor/three.module.min.js?v=6ff48464';
-import {V, clamp, lerp, rnd, pick, UP} from './body.js?v=6ff48464';
-import {canvasTex, Surface} from './things.js?v=6ff48464';
-import {PLANTS} from './map.js?v=6ff48464';
+import * as T from '../vendor/three.module.min.js?v=36c4c7da';
+import {V, clamp, lerp, rnd, pick, UP} from './body.js?v=36c4c7da';
+import {canvasTex, Surface} from './things.js?v=36c4c7da';
+import {PLANTS} from './map.js?v=36c4c7da';
 
 export function buildRoom(app) {
   const s = app.scene, A = app.assets, box = (m, x, y, z, a, b, c, p = s) => { const o = new T.Mesh(A.box, m); o.position.set(x, y, z); o.scale.set(a, b, c); o.receiveShadow = true; p.add(o); return o; }, M = A.M, MM = app.mapMat, R = app.roomMats = {strip: MM.strip, strip2: MM.strip2, led: MM.led, bulb: MM.bulb, boss: MM.boss, screen: MM.screen}, glow = (c, k) => new T.MeshBasicMaterial({color: new T.Color(c).multiplyScalar(k), toneMapped: false}); R.screen.color.set('#050608');
