@@ -1,5 +1,5 @@
 // Everything you hear: recorded sounds placed in the room, footsteps by floor, and a voice for every employee.
-import {V, clamp, rnd, VER} from './body.js?v=824f867f';
+import {V, clamp, rnd, VER} from './body.js?v=6ff48464';
 const LOUD = {slap: .95, clap: .8, kick: .85, fall: .9, soft: .5, wood: .35, ceramic: .38, book: .4, metal: .35, plastic: .4, paper: .5, stepwood: .30, runwood: .42, stepcarpet: .34, steptile: .30, runtile: .42, land: .55, whoosh: .32, throw: .4, bell: .35, knock: .75, switch: .45, dooropen: .45, doorclose: .6, roll: .55, creak: .22, cloth: .28, eat: .42, cough: .35, breath: .4, pillow: .8, squeak: .6, boing: .6, papersl: .75, foam: .8, ding: .3, lift: .5, boo_f: .5, boo_m: .55, hurt_f: .55, hurt_m: .55, laugh_f: .6, laugh_m: .6, gasp_f: .6, gasp_m: .6, brew: .42, wash: .4, flush: .5, type: .30};
 // what an object sounds like when it lands on a desk
 const TOUCH = {mug: 'ceramic', cup: 'paper', water: 'ceramic', plate: 'metal', trophy: 'metal', bell: 'metal', lamp: 'metal', notebook: 'book', phone: 'plastic', cube: 'plastic', duck: 'plastic', radio: 'plastic', pens: 'plastic', photo: 'wood', vase: 'ceramic', plant: 'ceramic', ball: 'paper'};

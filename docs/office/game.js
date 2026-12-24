@@ -1,10 +1,10 @@
 // The founder walks through the office herself: first person, keyboard and mouse or two thumbs.
 // It only touches the 3D office. The company's work runs in engine.js and never waits for anything here.
-import * as T from '../vendor/three.module.min.js?v=824f867f';
-import {Body, REST, NUM, VEC, V, UP, clamp, lerp, rnd} from './body.js?v=824f867f';
-import {ITEMS, isFood, isDrink} from './things.js?v=824f867f';
-import {collide, ground} from './map.js?v=824f867f';
-import {TOOLS, isTool} from './red.js?v=824f867f';
+import * as T from '../vendor/three.module.min.js?v=6ff48464';
+import {Body, REST, NUM, VEC, V, UP, clamp, lerp, rnd} from './body.js?v=6ff48464';
+import {ITEMS, isFood, isDrink} from './things.js?v=6ff48464';
+import {collide, ground} from './map.js?v=6ff48464';
+import {TOOLS, isTool} from './red.js?v=6ff48464';
 const R = .27, EYE = 1.62, ease = t => t * t * (3 - 2 * t), KEYS = {KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run'};
 export const ME = {g: 'f', face: 'mixed', seed: 7, age: 0, full: .1, skin: 'Light', hair: 'long', hairc: 'Dark brown', beard: 'none', outfit: 'tshirt', top: 'Navy', accent: 'Navy', glasses: false, ink: 'none'};
 export class Player {
@@ -23,7 +23,7 @@ export class Player {
   /* what is in front of the crosshair */
   aim() {
     const a = this.app, ray = a.ray; ray.setFromCamera({x: 0, y: 0}, a.cam); if (this.third) ray.ray.origin.copy(this.pos).add(V(0, this.eye, 0)); const o = ray.ray.origin, d = ray.ray.direction; let best = null, near = 2.5; const wall = 9;
-    let who = null, bw = 1e9; for (const p of a.list) { if (!p.root.visible) continue; const c = p.root.localToWorld(V(0, p.at === 'desk' ? 1.02 : 1.18, 0)), z = c.clone().sub(o), al = z.dot(d); if (al < 0 || al > 12) continue; const off = Math.min(ray.ray.distanceToPoint(c), ray.ray.distanceToPoint(p.root.localToWorld(V(0, p.at === 'desk' ? .75 : .7, 0))), ray.ray.distanceToPoint(p.root.localToWorld(V(0, p.H(), 0)))), s = al + off * 5; if (off < .30 + al * .02 && s < bw) { bw = s; who = p; } } this.who = who; this.dist = who ? Math.hypot(who.root.position.x - this.pos.x, who.root.position.z - this.pos.z) : 99;
+    let who = null, bw = 1e9; for (const p of a.list) { if (!p.root.visible) continue; const c = p.root.localToWorld(V(0, p.at === 'desk' ? 1.02 : 1.18, 0)), z = c.clone().sub(o), al = z.dot(d); if (al < 0 || al > 12) continue; const off = Math.min(ray.ray.distanceToPoint(c), ray.ray.distanceToPoint(p.root.localToWorld(V(0, p.at === 'desk' ? .75 : .7, 0))), ray.ray.distanceToPoint(p.root.localToWorld(V(0, p.H(), 0)))), s = al + off * 5; if (off < (al < 2 ? .44 : .30 + al * .02) && s < bw) { bw = s; who = p; } } this.who = who; this.dist = who ? Math.hypot(who.root.position.x - this.pos.x, who.root.position.z - this.pos.z) : 99;
     const items = [...Object.values(a.surfaces).flatMap(s => s.g.getWorldPosition(V()).distanceTo(this.pos) < 4.2 ? s.items : []), ...this.loose, ...(a.red ? a.tools.filter(q => q.parent === a.scene && !this.loose.includes(q)) : [])].filter(x => x !== this.hold?.obj); ray.far = near; let h = null; for (const it of items) { const tl = isTool(it.userData.kind), c = tl ? it.localToWorld(V(0, TOOLS[it.userData.kind][1] * .55, 0)) : it.getWorldPosition(V()); if (!tl) c.y += (ITEMS[it.userData.kind]?.[3] || .05); const al = c.clone().sub(o).dot(d); if (al < 0 || c.distanceTo(o) > near) continue; const r = ray.ray.distanceToPoint(c), lim = tl ? .36 : .055 + (it.userData.r || .05) * .7; if (r < lim && (!h || r / lim < h.s)) h = {o: it, s: r / lim}; } ray.far = Infinity;
     const H = this.hold, kind = h?.o.userData.kind; if (H && !isTool(H.kind)) { const f = isFood(H.kind) || isDrink(H.kind); if (who && f && this.dist < 2.1) best = {t: 'give', p: who, text: `Give the ${ITEMS[H.kind][0].toLowerCase()} to ${a.nameOf(who.id)}`}; if (!best) for (const s of Object.values(a.surfaces)) { const w = s.g.getWorldPosition(V()); if (w.distanceTo(this.pos) > 4.2) continue; const y = w.y + s.top, tt = (y - o.y) / d.y; if (tt < 0 || tt > near) continue; const q = V().copy(o).addScaledVector(d, tt), l = s.g.worldToLocal(q.clone()); if (s.round ? Math.hypot(l.x, l.z) < s.w / 2 : Math.abs(l.x) < s.w / 2 && Math.abs(l.z) < s.d / 2) { best = {t: 'put', s, x: l.x, z: l.z, at: q, text: `Put the ${ITEMS[H.kind][0].toLowerCase()} here`}; break; } } }
     else if (h && (!H || isTool(H.kind) && isTool(kind))) best = {t: 'take', o: h.o, text: kind === 'lamp' ? 'Switch the lamp' : kind === 'bell' ? 'Ring the bell' : `Pick up the ${ITEMS[kind][0].toLowerCase()}`};
