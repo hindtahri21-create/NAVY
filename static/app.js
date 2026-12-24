@@ -1,4 +1,5 @@
 {
+const WEB = window.NAVY_WEB; // the browser edition brings its own engine
 const $ = s => document.querySelector(s), TOKEN = $('meta[name=navy]').content;
 const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const usd = n => '$' + Number(n || 0).toLocaleString('en-US'), when = s => s ? new Date(s).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '';
@@ -46,9 +47,9 @@ emails() {
   return `${r.length ? `<div class="wrap"><h2>Answers to read</h2>${r.map(l => `<div class="mail"><div><h3>${e(l.name)}</h3><p class="m">${place(l)}, ${when(l.reply_at)}</p>${acts(l)}<p class="m" style="margin-top:12px">Answer them from your Gmail.</p></div><pre>${e(l.reply)}</pre></div>`).join('')}</div>` : ''}
 ${c.length ? `<div class="wrap"><h2>Convinced, waiting for the deposit</h2><div class="list">${c.map(l => `<div class="row"><div><h3>${e(l.name)}</h3><p class="m">${place(l)}. Deposit: ${usd(Math.round(l.price / 2))}, care ${usd(l.monthly)} a month</p></div>${btn('&minus;10', 'price_down', l.id)}<b>${usd(l.price)}</b>${btn('+10', 'price_up', l.id)}${btn('Deposit received', 'deposit', l.id, 'go', 1)}${btn('Lost', 'declined', l.id, 'bad', 1)}</div>`).join('')}</div></div>` : ''}
 <div class="wrap"><h2>Emails approved by the CEO, waiting for you</h2>${w.length ? w.map(l => `<div class="mail"><div><h3>${e(l.name)}</h3><p class="m">${e(l.sector_name)}, ${place(l)}</p><ul>${issues(l).map(i => `<li>${e(i)}</li>`).join('')}</ul><p>${usd(l.price)}, then ${usd(l.monthly)} a month if they want</p><p class="m">In ${e(l.language)}. ${e(l.summary)}</p>${l.website ? `<a href="${e(web(l.website))}" target="_blank" rel="noreferrer">Open their website</a>` : ''}
-${l.blocked || l.note ? `<p class="warn">${e(l.blocked || l.note)}</p>` : ''}<div class="acts">${btn(l.status === 'failed' ? 'Send again' : 'Approve', 'approve', l.id, 'go', l.status === 'failed')}${btn('Refuse', 'reject', l.id, 'bad')}<button data-copy="${l.id}">Copy text</button>${btn('I contacted them', 'manual', l.id)}</div></div><pre><b>${e(l.subject)}</b>\n\n${e(l.body)}\n\n<i>${e(l.footer)}</i></pre></div>`).join('') : empty('Nothing is waiting', 'Press Start work and the team prepares new emails.')}</div>
+${l.blocked || l.note ? `<p class="warn">${e(l.blocked || l.note)}</p>` : ''}<div class="acts">${l.gmail ? `<a class="btn go" target="_blank" rel="noreferrer" href="${e(l.gmail)}">Open in Gmail</a>` : btn(l.status === 'failed' ? 'Send again' : 'Approve', 'approve', l.id, 'go', l.status === 'failed')}${btn('Refuse', 'reject', l.id, 'bad')}<button data-copy="${l.id}">Copy text</button>${btn(l.gmail ? 'I sent it' : 'I contacted them', 'manual', l.id)}</div></div><pre><b>${e(l.subject)}</b>\n\n${e(l.body)}\n\n<i>${e(l.footer)}</i></pre></div>`).join('') : empty('Nothing is waiting', 'Press Start work and the team prepares new emails.')}</div>
 ${q.length ? `<div class="wrap"><h2>Sending queue</h2><div class="list">${q.map(l => `<div class="row"><div><h3>${e(l.name)}</h3><p class="m">${place(l)}</p></div>${tag(l.status)}${l.status === 'queued' ? btn('Take back', 'unqueue', l.id) : ''}</div>`).join('')}</div></div>` : ''}
-<div class="wrap"><h2>Contacted, no answer yet</h2>${s.length ? `<div class="list">${s.map(l => `<div class="row"><div><h3>${e(l.name)}</h3><p class="m">${place(l)}, ${when(l.sent_at)}</p></div>${btn('Interested', 'interested', l.id)}${btn('Not interested', 'declined', l.id)}</div>`).join('')}</div>` : empty('No open contacts', 'Companies you approve appear here after sending.')}</div>`;
+<div class="wrap"><h2>Contacted, no answer yet</h2>${s.length ? `<div class="list">${s.map(l => `<div class="row"><div><h3>${e(l.name)}</h3><p class="m">${place(l)}, ${when(l.sent_at)}</p></div>${btn('Interested', 'interested', l.id)}${btn('Not interested', 'declined', l.id)}${WEB ? btn('Asked to stop', 'optout', l.id, 'bad', 1) : ''}</div>`).join('')}</div>` : empty('No open contacts', 'Companies you approve appear here after sending.')}</div>`;
 },
 sectors() {
   const mx = Math.max(1, ...S.sectors.map(s => s.contacted)), ls = S.leads.filter(l => !['found', 'priced'].includes(l.status));
@@ -60,14 +61,14 @@ projects() {
   const n = {building: 1, review: 2, delivered: 3};
   return `<div class="wrap">${S.projects.length ? S.projects.map(p => { const done = p.paid >= p.price, f = '/clients/' + encodeURIComponent(p.folder); return `<div class="mail"><div><h2>${e(p.name)}</h2><p class="m">${e(p.city)}, ${e(p.country)}</p><div class="steps">${[1, 2, 3, 4].map(i => `<i class="${i <= n[p.status] + (done ? 1 : 0) ? 'on' : ''}"></i>`).join('')}</div>
 <p style="margin-top:8px">${{building: 'The team builds the draft at the next shift', review: 'Draft ready. Make the final version, then deliver', delivered: done ? 'Delivered and paid' : 'Delivered, balance due'}[p.status]}</p>${p.note ? `<p class="warn">${e(p.note)}</p>` : ''}</div>
-<div><p><b>${usd(p.paid)}</b> received of ${usd(p.price)}</p><p class="m">Monthly care ${usd(p.monthly)}: ${p.sub_active ? 'active' : 'not active'}</p><div class="acts">${p.draft ? `<a class="btn" target="_blank" href="${f}/draft/index.html">Open draft</a><button data-brief="${p.id}">Copy brief for Claude</button>` : ''}${p.final ? `<a class="btn" target="_blank" href="${f}/final/index.html">Open final</a>` : ''}
+<div><p><b>${usd(p.paid)}</b> received of ${usd(p.price)}</p><p class="m">Monthly care ${usd(p.monthly)}: ${p.sub_active ? 'active' : 'not active'}</p><div class="acts">${p.draft ? `${WEB ? `<button data-file="draft:${p.id}">Open draft</button>` : `<a class="btn" target="_blank" href="${f}/draft/index.html">Open draft</a>`}<button data-brief="${p.id}">Copy brief for Claude</button>` : ''}${p.final ? `<a class="btn" target="_blank" href="${f}/final/index.html">Open final</a>` : ''}
 ${p.status === 'review' ? btn('New draft', 'redo', p.id) + btn('Client has it', 'deliver', p.id, 'go', 1) : ''}${p.status === 'delivered' ? (done ? '' : btn('Balance received', 'balance', p.id, 'go', 1)) + btn(p.sub_active ? 'Stop care' : 'Start care', 'care', p.id) + (p.sub_active && !p.month_paid ? btn('Month received', 'monthly', p.id, '', 1) : '') : ''}</div></div></div>`; }).join('') : empty('No client yet', 'When a deposit is received, the project starts here.')}</div>`;
 },
 money() {
   const mx = Math.max(1, ...S.months.map(m => m.total));
   return `<div class="wrap"><div class="figs"><div class="hi"><b>${usd(S.totals.month)}</b><small>This month</small></div><div><b>${usd(S.totals.all)}</b><small>Since the start</small></div><div><b>${usd(S.totals.due)}</b><small>Still to receive</small></div><div><b>${usd(S.totals.recurring)}</b><small>Active care per month</small></div></div></div>
 <div class="wrap cols"><section><h2>Money received</h2><div class="chart">${S.months.map(m => `<div><b>${usd(m.total)}</b><i style="height:${m.total / mx * 72}%"></i>${new Date(m.month + '-02T12:00').toLocaleString('en-GB', {month: 'short'})}</div>`).join('')}</div></section>
-<section><h2>Payments</h2>${S.payments.length ? `<div class="list">${S.payments.map((y, i) => `<div class="row"><div><h3>${usd(y.amount)}</h3><p class="m">${e(y.name)}, ${e(y.kind)}, ${when(y.at)}</p></div><a class="btn" target="_blank" href="/clients/${encodeURIComponent(y.folder)}/${encodeURIComponent(y.invoice)}">Invoice</a>${i ? '' : btn('Undo', 'undo_payment', y.id, 'bad', 1)}</div>`).join('')}</div>` : empty('No payment yet', 'Payments you confirm are listed here with an invoice.')}</section></div>
+<section><h2>Payments</h2>${S.payments.length ? `<div class="list">${S.payments.map((y, i) => `<div class="row"><div><h3>${usd(y.amount)}</h3><p class="m">${e(y.name)}, ${e(y.kind)}, ${when(y.at)}</p></div>${WEB ? `<button data-file="invoice:${y.id}">Invoice</button>` : `<a class="btn" target="_blank" href="/clients/${encodeURIComponent(y.folder)}/${encodeURIComponent(y.invoice)}">Invoice</a>`}${i ? '' : btn('Undo', 'undo_payment', y.id, 'bad', 1)}</div>`).join('')}</div>` : empty('No payment yet', 'Payments you confirm are listed here with an invoice.')}</section></div>
 <p class="wrap m">NAVY does not see your PayPal account. These are the payments you confirmed.</p>`;
 },
 team() {
@@ -80,6 +81,7 @@ markets() {
   return `<div class="wrap"><p style="max-width:70ch">Morocco gets about 10% of the work and the other active markets share the rest. Rules for business emails differ by country. Where emails are locked, the team still prepares the text and you can use it yourself, for example on their contact form.</p></div>${Object.entries(g).map(([r, ms]) => `<div class="wrap"><h2>${e(r)}</h2><div class="list">${ms.map(m => `<div class="row"><div><h3>${e(m.name)}</h3><p class="m">${e(m.lang)}. Website ${usd(m.price[0])} to ${usd(m.price[1])}, care ${usd(m.monthly[0])} to ${usd(m.monthly[1])}. Contacted: ${m.contacted}</p></div><span class="tag ${m.open || m.ok ? 'g' : 'y'}">${m.open || m.ok ? 'Emails open' : 'Emails locked'}</span>${m.open ? '' : btn(m.ok ? 'Lock emails' : 'I checked the rules', 'rules', m.key, '', !m.ok)}${btn(m.on ? 'Switch off' : 'Switch on', 'market', m.key, m.on ? '' : 'go')}</div>`).join('')}</div></div>`).join('')}`;
 },
 settings() {
+  if (WEB) return WEB.settings(e, btn);
   const m = S.mail, row = (t, x, ok, b = '', no = 'To do') => `<div class="row"><div><h3>${t}</h3><p class="m">${x}</p></div><span class="tag ${ok ? 'g' : 'y'}">${ok ? 'Ready' : no}</span>${b}</div>`;
   return `<div class="wrap"><div class="list">${row('AI for the team', S.ai.length ? S.ai.map(a => `${e(a.name)}: ${a.used} of ${a.limit} requests used today`).join('. ') : 'Write GEMINI_API_KEY in the .env file, save it, then restart NAVY.', S.ai.length)}
 ${row('Gmail', m.missing ? e(m.missing) : e(m.address), !m.missing)}${row('Test email', 'NAVY sends one email to your own address. Sending to companies stays locked until it works.', m.tested, btn('Send test', 'test_mail', '', 'go'))}
@@ -99,11 +101,12 @@ const draw = () => {
   $('#demo').hidden = !S.demo;
   put($('#nav'), Object.entries(PAGES).map(([k, t]) => `<a href="#${k}" ${k === p ? 'aria-current="page"' : ''}>${t}${k === 'emails' && wait ? `<b>${wait}</b>` : ''}</a>`).join(''));
   put($('#me'), `${e(S.founder)}, founder`);
-  put($('#top'), `<div><h1>${TITLE[p]?.() ?? PAGES[p]}</h1><p>${SUB[p]()}</p></div>${p === 'emails' && by('ready').length > 1 ? btn('Approve all', 'approve_all', '', '', 1) : ''}${p === 'office' ? btn(S.auto ? 'Auto is on' : 'Auto is off', 'auto') : ''}${S.working ? btn(S.stopping ? 'Stopping' : 'Stop work', 'stop', '', 'bad') : btn('Start work', 'start', '', p === 'office' ? 'go' : '')}`);
+  put($('#top'), `<div><h1>${TITLE[p]?.() ?? PAGES[p]}</h1><p>${SUB[p]()}</p></div>${p === 'emails' && by('ready').length > 1 && (!WEB || S.demo) ? btn('Approve all', 'approve_all', '', '', 1) : ''}${p === 'office' ? btn(S.auto ? 'Auto is on' : 'Auto is off', 'auto') : ''}${S.working ? btn(S.stopping ? 'Stopping' : 'Stop work', 'stop', '', 'bad') : btn('Start work', 'start', '', p === 'office' ? 'go' : '')}`);
   put($('#page'), V[p]()); panel();
 };
+document.addEventListener('change', async ev => { if (!WEB || !ev.target.dataset.set) return; const m = await WEB.set(ev.target.dataset.set, ev.target); if (m) toast(m); await load(); });
 const toast = t => { clearTimeout(toastT); $('#toast').textContent = t; toastT = setTimeout(() => $('#toast').textContent = '', 6500); };
-const load = async () => { try { S = await (await fetch('/api/state')).json(); draw(); } catch { toast('NAVY is closed. Start it again from VS Code.'); } };
+const load = async () => { try { S = WEB ? WEB.state() : await (await fetch('/api/state')).json(); draw(); } catch { toast(WEB ? 'This page could not read its data. Reload it.' : 'NAVY is closed. Start it again from VS Code.'); } };
 const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); toast(m); } catch { toast('The copy was blocked by the browser.'); } };
 const close = () => { const r = open; open = null; sure = null; draw(); document.querySelector(`[data-open="${r}"]`)?.focus(); };
 document.addEventListener('click', async ev => {
@@ -112,12 +115,15 @@ document.addEventListener('click', async ev => {
   if ('close' in d) return close();
   if (d.open) { open = d.open; draw(); $('#panel').focus(); return; }
   if (d.copy) { const l = S.leads.find(x => x.id == d.copy); return copy(`${l.subject}\n\n${l.body}\n\n${l.footer}`, 'Text copied.'); }
-  if (d.brief) { const r = await (await fetch('/api/brief/' + d.brief)).json(); return copy(r.text, 'Brief copied. Paste it in a Claude chat.'); }
+  if (d.brief) { const r = WEB ? {text: WEB.brief(+d.brief)} : await (await fetch('/api/brief/' + d.brief)).json(); return copy(r.text, 'Brief copied. Paste it in a Claude chat.'); }
+  if (d.file) return WEB.open(d.file);
+  if ('export' in d) return WEB.export();
   if (!d.a) return;
   const k = d.a + d.id;
   if (d.ask && sure !== k) { sure = k; clearTimeout(sureT); sureT = setTimeout(() => { sure = null; draw(); }, 5000); return draw(); }
   sure = null; clearTimeout(sureT); b.disabled = true;
-  try { const r = await (await fetch('/api/do', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Navy': TOKEN}, body: JSON.stringify({action: d.a, id: d.t === 'number' ? +d.id : d.id})})).json(); if (r.msg) toast(r.msg); }
+  const id = d.t === 'number' ? +d.id : d.id;
+  try { const r = WEB ? await WEB.do(d.a, id) : await (await fetch('/api/do', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Navy': TOKEN}, body: JSON.stringify({action: d.a, id})})).json(); if (r.msg) toast(r.msg); }
   catch { toast('NAVY did not answer. Is it still running?'); }
   b.disabled = false; await load();
 });

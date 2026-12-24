@@ -2,6 +2,14 @@
 
 # NAVY: شركة تسويق كيخدمو فيها موظفين AI
 
+## نسخة البراوزر (بلا تثبيت)
+
+حلي https://hindtahri21-create.github.io/NAVY/ من أي PC ولا تليفون. كتبدا بالمكتب التجريبي، والمفتاح كيتحط من **Settings**. البيانات كتبقى فداك البراوزر بوحدو، ديري **Save backup** ديما.
+
+الكود ديالها ف `docs/`. إلا بدلتي `navy/config.py` ولا `static/`، شغلي `python tools/build_web.py`.
+
+# نسخة الـPC (Python)
+
 ## كيفاش تحلها أول مرة
 
 1. فكي الضغط على الملف (Extract All)، وحلي المجلد `NAVY` ف VS Code من **File > Open Folder**.
