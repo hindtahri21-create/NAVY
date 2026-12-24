@@ -94,6 +94,7 @@ const close = () => { const r = open; open = null; sure = null; draw(); document
 document.addEventListener('click', async ev => {
   if (ev.target.id === 'veil') return close();
   const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+  if ('again' in d) { if (!d.again) keep('navy-light', 1); return location.reload(); }
   if ('close' in d) return close();
   if (d.go) { open = null; if (location.hash !== '#office' && location.hash) location.hash = 'office'; draw(); $('#stage').scrollIntoView({block: 'nearest'}); want = d.go; visit(); return; }
   if ('menu' in d) { const v = document.body.classList.toggle('slim'); try { localStorage.setItem('navy-slim', v ? 1 : ''); } catch {} b.setAttribute('aria-expanded', !v); return; }
@@ -137,14 +138,19 @@ addEventListener('hashchange', () => { sure = null; open = null; draw(); scrollT
 /* the 3D office */
 let off = null, O3 = null, opening = false, near = null, mode = 'all', want = null, tab = 'play', slackers = [], sig = '';
 try { if (localStorage.getItem('navy-slim')) document.body.classList.add('slim'); } catch { /* no storage */ }
-const lost = m => { $('#load').classList.remove('done'); $('#load').innerHTML = `<p>${m}</p>`; };
+const lost = (m, b = '') => { $('#load').classList.remove('done'); $('#load').innerHTML = `<p>${m}</p>${b}`; };
+const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { return null; } };
+const again = '<button data-again>Open the light version</button>';
 const stage = async show => {
   $('#stage').hidden = !show; if (!show) { document.body.classList.remove('full'); if (off && mode !== 'all') off.view('all'); return; }
   if (off) { off.sync(S.staff); insp(); return; } if (opening) return; opening = true;
-  try { O3 = await import('./office/office.js'); const o = new O3.Office($('#host'), {base: 'office/', founder: WEB.founder(), desk: r => WEB.desk(r), room: () => WEB.room(), saveRoom: r => WEB.do('room', r), saveDesk: (role, items) => WEB.do('desk', {role, items}), caught: () => { WEB.do('caught'); sig = ''; }, select: pickBar, labels, game: hud,
+  if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820) return lost('The 3D office is made for a computer. Open this page on your PC.');
+  // if the last opening never finished, the device ran out of memory: start lighter
+  const light = /[?&]light/.test(location.search) || !!keep('navy-boot') || !!keep('navy-light'); keep('navy-boot', 1);
+  try { O3 = await import('./office/office.js?v=e38a4254'); const o = new O3.Office($('#host'), {base: 'office/', light, lost: () => { keep('navy-light', 1); lost('This device ran out of graphics memory.', again); }, founder: WEB.founder(), desk: r => WEB.desk(r), room: () => WEB.room(), saveRoom: r => WEB.do('room', r), saveDesk: (role, items) => WEB.do('desk', {role, items}), caught: () => { WEB.do('caught'); sig = ''; }, select: pickBar, labels, game: hud,
       view: (m, id) => { const was = mode; mode = m; near = id; if (m === 'person' && !['play', 'style', 'desk', 'work'].includes(tab)) tab = 'play'; if (m === 'boss' && was !== 'desk' && tab !== 'me') tab = 'watch'; if (m === 'desk') tab = 'desk'; const open = !['all', 'wc', 'play'].includes(m); $('#stage').classList.toggle('play', m === 'play'); $('#game').hidden = m !== 'play'; if (was === 'play' && m !== 'play') { free(); if (m === 'boss' && tab === 'me') tab = 'me'; } $('#stage').classList.toggle('near', open); $('#insp').hidden = !open; o.touchMode(); last.insp = null; insp(); tools(); requestAnimationFrame(() => o.size()); if (open && was === 'all') $('#insp').focus({preventScroll: true}); }});
-    try { o.muted = !!localStorage.getItem('navy-mute'); } catch {} await o.start(k => { $('#load i').style.width = Math.round(k * 100) + '%'; }); o.sync(S.staff); off = o; window.NAVY_3D = o; $('#load').classList.add('done'); tools(); visit();
-  } catch (x) { console.error(x); lost('The 3D office needs WebGL, and this browser could not start it. Everything else on the page works.'); }
+    try { o.muted = !!localStorage.getItem('navy-mute'); } catch {} await o.start(k => { $('#load i').style.width = Math.round(k * 100) + '%'; }); o.sync(S.staff); off = o; window.NAVY_3D = o; $('#load').classList.add('done'); tools(); visit(); setTimeout(() => keep('navy-boot', ''), 5000);
+  } catch (x) { console.error(x); keep('navy-boot', ''); x?.kind === 'webgl' ? lost('This browser cannot show 3D. Open this page in Chrome, and turn on graphics acceleration in its settings.') : lost(`The office did not finish loading (${e(String(x?.message || x)).slice(0, 90)}). Check the internet connection and try again.`, '<button data-again="0">Try again</button>' + again); }
 };
 const visit = () => { if (off && want) { off.view('person', want); want = null; } };
 const tagEl = {};
@@ -172,20 +178,18 @@ const insp = () => { if (!off || ['all', 'wc', 'play'].includes(mode)) return; c
     html = head(e(s.name), `${e(s.title)}, ${e(s.rank_name)}`) + seg([['play', 'Play'], ['style', 'Style'], ['desk', 'Desk'], ['work', 'Work']]) + T[tab in T ? tab : 'play'](); }
   put(box, html); box.scrollTop = y; };
 /* first person: keys, mouse, thumbs */
-const touch = matchMedia('(pointer: coarse)').matches; let paused = false, dragLook = false; const G = s => $('#game ' + s), hudLast = {};
-const hud = h => { if (h.off) return; const p = G('.prompt'), t = h.text ? `<kbd>E</kbd> ${e(h.text)}` : h.hold ? (h.eat ? `${touch ? 'Slap' : '<kbd>Click</kbd>'} to eat or drink, ${touch ? 'Throw' : '<kbd>F</kbd>'} to throw` : `${touch ? 'Throw' : '<kbd>F</kbd> throw,'} ${touch ? 'to throw it' : '<kbd>G</kbd> drop'}`) : ''; if (hudLast.t !== t) { hudLast.t = t; p.innerHTML = t; p.hidden = !t; } G('.cross').classList.toggle('hit', h.hit); const w = S.working ? 'The team is working' : 'Work is stopped'; if (hudLast.w !== w) { hudLast.w = w; G('.work').textContent = w; } };
-const lock = async () => { if (touch) return; dragLook = false; try { await $('#stage').requestPointerLock(); setTimeout(() => { if (mode === 'play' && !document.pointerLockElement) dragLook = true; }, 400); } catch { dragLook = true; } };
+let paused = false, dragLook = false; const G = s => $('#game ' + s), hudLast = {};
+const hud = h => { if (h.off) return; const p = G('.prompt'), t = h.text ? `<kbd>E</kbd> ${e(h.text)}` : h.hold ? (h.eat ? `<kbd>Click</kbd> to eat or drink, <kbd>F</kbd> to throw` : `<kbd>F</kbd> throw, <kbd>G</kbd> drop`) : ''; if (hudLast.t !== t) { hudLast.t = t; p.innerHTML = t; p.hidden = !t; } G('.cross').classList.toggle('hit', h.hit); const w = S.working ? 'The team is working' : 'Work is stopped'; if (hudLast.w !== w) { hudLast.w = w; G('.work').textContent = w; } };
+const lock = async () => { dragLook = false; try { await $('#stage').requestPointerLock(); setTimeout(() => { if (mode === 'play' && !document.pointerLockElement) dragLook = true; }, 400); } catch { dragLook = true; } };
 const free = () => { paused = false; G('.pause').hidden = true; if (document.pointerLockElement) document.exitPointerLock(); };
 const enter = () => { if (!off) return; if (mode !== 'play') { document.body.classList.add('full'); scrollTo(0, 0); off.view('play'); } resume(); setTimeout(() => off.size(), 60); };
 const resume = () => { paused = false; G('.pause').hidden = true; if (off.me) off.me.k = {}; lock(); };
-const pause = () => { if (mode !== 'play' || paused) return; paused = true; off.me.k = {}; off.me.stick = [0, 0]; G('.pause').hidden = false; G('[data-resume]').focus({preventScroll: true}); if (document.pointerLockElement) document.exitPointerLock(); };
+const pause = () => { if (mode !== 'play' || paused) return; paused = true; off.me.k = {}; G('.pause').hidden = false; G('[data-resume]').focus({preventScroll: true}); if (document.pointerLockElement) document.exitPointerLock(); };
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && mode === 'play' && !dragLook) pause(); }); addEventListener('blur', () => { if (mode === 'play') pause(); });
 addEventListener('keydown', ev => { if (mode !== 'play') return; if (ev.key === 'Escape') { ev.preventDefault(); return paused ? resume() : pause(); } if (paused || ev.ctrlKey || ev.metaKey || ev.altKey) return; if (ev.code === 'Tab') { ev.preventDefault(); return G('.keys').classList.toggle('shut'); } if (ev.repeat ? ['Space', 'ArrowUp', 'ArrowDown'].includes(ev.code) : off.me.key(ev.code, true)) ev.preventDefault(); }); addEventListener('keyup', ev => { if (mode === 'play') off.me.key(ev.code, false); });
-addEventListener('mousemove', ev => { if (mode !== 'play' || paused || touch) return; if (document.pointerLockElement || dragLook && ev.buttons & 1) off.me.turn(ev.movementX * .0021, ev.movementY * .0021); });
-$('#stage').addEventListener('mousedown', ev => { if (mode !== 'play' || paused || touch || ev.target.closest('button')) return; if (dragLook && ev.button === 0) { const x = ev.clientX, y = ev.clientY; addEventListener('mouseup', u => Math.hypot(u.clientX - x, u.clientY - y) < 6 && off.me.do('slap'), {once: true}); return; } if (!document.pointerLockElement && !dragLook) return lock(); if (ev.button === 0) off.me.do('slap'); if (ev.button === 2) off.me.do('kick'); }); $('#stage').addEventListener('contextmenu', ev => { if (mode === 'play') ev.preventDefault(); });
-{ let joy = null, eye = null; const nub = $('#joy i'), at = t => { const r = $('#joy').getBoundingClientRect(), x = (t.clientX - r.left - r.width / 2) / 46, y = (t.clientY - r.top - r.height / 2) / 46, l = Math.max(1, Math.hypot(x, y)); off.me.stick = [x / l, -y / l]; nub.style.transform = `translate(${x / l * 38}px,${y / l * 38}px)`; };
-  $('#stage').addEventListener('touchstart', ev => { if (mode !== 'play' || paused) return; for (const t of ev.changedTouches) { const b = t.target.closest?.('button'); if (b) { if (b.dataset.g) { ev.preventDefault(); off.me.do(b.dataset.g); if (navigator.vibrate) navigator.vibrate(12); } continue; } ev.preventDefault(); if (joy === null && t.clientX < innerWidth * .45) { joy = t.identifier; const r = $('#joy').getBoundingClientRect(); if (Math.hypot(t.clientX - r.left - 62, t.clientY - r.top - 62) < 110) at(t); } else if (eye === null) eye = {id: t.identifier, x: t.clientX, y: t.clientY}; } }, {passive: false});
-  $('#stage').addEventListener('touchmove', ev => { if (mode !== 'play' || paused) return; ev.preventDefault(); for (const t of ev.changedTouches) { if (t.identifier === joy) at(t); else if (eye && t.identifier === eye.id) { off.me.turn((t.clientX - eye.x) * .0062, (t.clientY - eye.y) * .0052); eye.x = t.clientX; eye.y = t.clientY; } } }, {passive: false});
-  const end = ev => { for (const t of ev.changedTouches) { if (t.identifier === joy) { joy = null; if (off?.me) off.me.stick = [0, 0]; nub.style.transform = ''; } else if (eye && t.identifier === eye.id) eye = null; } }; addEventListener('touchend', end); addEventListener('touchcancel', end); }
+addEventListener('mousemove', ev => { if (mode !== 'play' || paused) return; if (document.pointerLockElement || dragLook && ev.buttons & 1) off.me.turn(ev.movementX * .0021, ev.movementY * .0021); });
+$('#stage').addEventListener('mousedown', ev => { if (mode !== 'play' || paused || ev.target.closest('button')) return; if (dragLook && ev.button === 0) { const x = ev.clientX, y = ev.clientY; addEventListener('mouseup', u => Math.hypot(u.clientX - x, u.clientY - y) < 6 && off.me.do('slap'), {once: true}); return; } if (!document.pointerLockElement && !dragLook) return lock(); if (ev.button === 0) off.me.do('slap'); if (ev.button === 2) off.me.do('kick'); }); $('#stage').addEventListener('contextmenu', ev => { if (mode === 'play') ev.preventDefault(); });
 load(); setInterval(load, 2500);
+// the letters arrive after the page, so a slow font server never keeps it blank
+{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap'; document.head.append(l); }
 }

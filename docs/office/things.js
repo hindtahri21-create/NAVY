@@ -1,6 +1,6 @@
 // Everything that stands on a desk, and the surfaces it stands on.
-import * as T from '../vendor/three.module.min.js';
-import {V, clamp, lerp, rnd, pick} from './body.js';
+import * as T from '../vendor/three.module.min.js?v=e38a4254';
+import {V, clamp, lerp, rnd, pick} from './body.js?v=e38a4254';
 export const canvasTex = (w, h, draw, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 export function makeAssets() {
   const box = new T.BoxGeometry(1, 1, 1), plane = new T.PlaneGeometry(1, 1), cyl = new T.CylinderGeometry(.5, .5, 1, 28), sph = new T.SphereGeometry(.5, 24, 18), M = (color, roughness = .6, metalness = 0, x = {}) => new T.MeshStandardMaterial({color, roughness, metalness, ...x});

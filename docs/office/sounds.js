@@ -1,5 +1,5 @@
 // Everything you hear: recorded sounds placed in the room, footsteps by floor, and a voice for every employee.
-import {V, clamp, rnd} from './body.js';
+import {V, clamp, rnd, VER} from './body.js?v=e38a4254';
 const LOUD = {slap: .95, clap: .8, kick: .85, fall: .9, soft: .5, wood: .35, ceramic: .38, book: .4, metal: .35, plastic: .4, paper: .5, stepwood: .30, runwood: .42, stepcarpet: .34, steptile: .30, runtile: .42, land: .55, whoosh: .32, throw: .4, bell: .35, knock: .75, switch: .45, dooropen: .45, doorclose: .6, roll: .55, creak: .22, cloth: .28, eat: .42, cough: .35, breath: .4, boo_f: .5, boo_m: .55, hurt_f: .55, hurt_m: .55, laugh_f: .6, laugh_m: .6, gasp_f: .6, gasp_m: .6, brew: .42, wash: .4, flush: .5, type: .30};
 // what an object sounds like when it lands on a desk
 const TOUCH = {mug: 'ceramic', cup: 'paper', water: 'ceramic', plate: 'metal', trophy: 'metal', bell: 'metal', lamp: 'metal', notebook: 'book', phone: 'plastic', cube: 'plastic', duck: 'plastic', radio: 'plastic', pens: 'plastic', photo: 'wood', vase: 'ceramic', plant: 'ceramic', ball: 'paper'};
@@ -14,7 +14,7 @@ export class Sounds {
     const n = A.sampleRate * .7 | 0, ir = A.createBuffer(2, n, A.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { lp += (rnd(-1, 1) - lp) * .35; d[i] = i < A.sampleRate * .012 ? 0 : lp * Math.exp(-i / A.sampleRate * 8.5); } } const cv = A.createConvolver(); cv.buffer = ir; this.wet = A.createGain(); this.wet.gain.value = .5; this.wet.connect(cv).connect(out);
     document.addEventListener('visibilitychange', () => document.hidden ? A.suspend() : A.resume()); if (A.state === 'suspended') A.resume(); this.load();
   }
-  async get(f) { const r = await fetch(this.dir + f); if (!r.ok) throw new Error(f); return f.endsWith('.json') ? r.json() : new Promise(async (a, b) => this.ac.decodeAudioData(await r.arrayBuffer(), a, b)); }
+  async get(f) { const r = await fetch(this.dir + f + VER); if (!r.ok) throw new Error(f); return f.endsWith('.json') ? r.json() : new Promise(async (a, b) => this.ac.decodeAudioData(await r.arrayBuffer(), a, b)); }
   async load() { try { [this.map, this.fx] = await Promise.all([this.get('fx.json'), this.get('fx.mp3')]); } catch { /* the office works without sound */ } try { this.words = await this.get('voices.json'); this.at = Object.fromEntries(this.words.lines.map((l, i) => [l, i])); } catch { /* text stays */ } try { const b = await this.get('room.mp3'), s = this.ac.createBufferSource(), g = this.bed = this.ac.createGain(), [a, d] = this.map._room; s.buffer = b; s.loop = true; s.loopStart = a; s.loopEnd = a + d; g.gain.value = .10; s.connect(g).connect(this.out); s.start(0, a); } catch { /* quiet room */ } for (const p of this.app.list) this.voice(this.who(p)); }
   mute(on) { if (this.out) this.out.gain.setTargetAtTime(on ? 0 : 1, this.ac.currentTime, .03); if (!on) this.wake(); }
   /* a place in the room */
@@ -27,7 +27,7 @@ export class Sounds {
   step(x, y, z, run, vol = 1, mine) { const f = floorOf(x, z); this.play(f === 'carpet' ? 'stepcarpet' : (run ? 'run' : 'step') + f, {at: mine ? null : V(x, y, z), vol: vol * (mine ? .85 : .8) * (f === 'carpet' && run ? 1.4 : 1), near: 1.1, far: 11}); }
   /* voices: one recorded set per person */
   who(p) { const h = [...p.id].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7), same = this.app.list.filter(q => q.look.g === p.look.g).sort((a, b) => a.id < b.id ? -1 : 1), i = same.indexOf(p); return p.look.g + (i < 0 ? h % 8 : i % 8); }
-  async voice(id) { if (this.voices[id] || !this.words?.v[id]) return; const v = this.voices[id] = {}; try { const r = await fetch(this.dir + id + '.mp3'); if (!r.ok) throw 0; v.b = await r.arrayBuffer(); const [a, d] = this.words.v[id].at(-1); v.head = Math.max(0, v.b.byteLength - (a + d + .12) * 5000); } catch { delete this.voices[id]; } }
+  async voice(id) { if (this.voices[id] || !this.words?.v[id]) return; const v = this.voices[id] = {}; try { const r = await fetch(this.dir + id + '.mp3' + VER); if (!r.ok) throw 0; v.b = await r.arrayBuffer(); const [a, d] = this.words.v[id].at(-1); v.head = Math.max(0, v.b.byteLength - (a + d + .12) * 5000); } catch { delete this.voices[id]; } }
   // voices stay compressed; only the words being said are unpacked (40 kbit/s, 5000 bytes a second)
   cut(v, a, d) { const i = Math.floor(v.head + Math.max(0, a - .11) * 5000), b = v.b.slice(i, Math.ceil(v.head + (a + d + .10) * 5000)); return new Promise((ok, no) => this.ac.decodeAudioData(b, ok, no)); }
   say(p, text) {

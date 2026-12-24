@@ -1,20 +1,20 @@
 // The founder walks through the office herself: first person, keyboard and mouse or two thumbs.
 // It only touches the 3D office. The company's work runs in engine.js and never waits for anything here.
-import * as T from '../vendor/three.module.min.js';
-import {Body, REST, NUM, VEC, V, UP, clamp, lerp, rnd} from './body.js';
-import {ITEMS, isFood, isDrink} from './things.js';
-import {collide, ground} from './map.js';
+import * as T from '../vendor/three.module.min.js?v=e38a4254';
+import {Body, REST, NUM, VEC, V, UP, clamp, lerp, rnd} from './body.js?v=e38a4254';
+import {ITEMS, isFood, isDrink} from './things.js?v=e38a4254';
+import {collide, ground} from './map.js?v=e38a4254';
 const R = .27, EYE = 1.62, ease = t => t * t * (3 - 2 * t), KEYS = {KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run'};
 export const ME = {g: 'f', face: 'mixed', seed: 7, age: 0, full: .1, skin: 'Light', hair: 'long', hairc: 'Dark brown', beard: 'none', outfit: 'tshirt', top: 'Navy', accent: 'Navy', glasses: false, ink: 'none'};
 export class Player {
   constructor(app) {
-    this.app = app; this.id = 'me'; this.pos = V(0, 0, 9.6); this.v = V(); this.yaw = Math.PI; this.pitch = -.04; this.k = {}; this.stick = [0, 0]; this.on = false; this.away = true; this.body = null; this.root = new T.Group(); this.root.visible = false; app.scene.add(this.root); this.bob = 0; this.eye = EYE; this.c = {hr: V(.21, -.40, .34), hl: V(-.21, -.42, .32), fr: V(-.2, .25, 1), fl: V(.2, .25, 1), nr: V(.5, .8, 0), nl: V(-.5, .8, 0), gr: .9, gl: .9, wr: 0}; this.act = null; this.shake = 0; this.third = false; this.cd = 0; this.loose = [];
+    this.app = app; this.id = 'me'; this.pos = V(0, 0, 9.6); this.v = V(); this.yaw = Math.PI; this.pitch = -.04; this.k = {}; this.on = false; this.away = true; this.body = null; this.root = new T.Group(); this.root.visible = false; app.scene.add(this.root); this.bob = 0; this.eye = EYE; this.c = {hr: V(.21, -.40, .34), hl: V(-.21, -.42, .32), fr: V(-.2, .25, 1), fl: V(.2, .25, 1), nr: V(.5, .8, 0), nl: V(-.5, .8, 0), gr: .9, gl: .9, wr: 0}; this.act = null; this.shake = 0; this.third = false; this.cd = 0; this.loose = [];
     this.look = {...ME}; try { Object.assign(this.look, JSON.parse(app.room.me || '{}')); } catch { /* first look */ }
   }
   dress(l) { this.look = l; if (this.body && this.body.g !== l.g) { this.root.remove(this.body.obj); this.body = null; } if (!this.body) { this.body = new Body(this.app.people, l.g, this.app.kit); this.body.low = this.app.low; Object.assign(this.body.pose, {stand: 1}); this.root.add(this.body.obj); } this.body.dress(l, 'me'); this.head(); }
   head() { const b = this.body, on = this.third; if (!b) return; if (on) { const k = this.look; b.dress(k, 'me'); } b.lod(true); for (const k of ['fit', 'skin', 'hijab']) if (b.mats[k]) { const s = on ? T.DoubleSide : T.FrontSide; if (b.mats[k].side !== s) { b.mats[k].side = s; b.mats[k].shadowSide = T.DoubleSide; b.mats[k].needsUpdate = true; } } b.mats.skin.userData.noHead.value = on ? 0 : 1; for (const n of ['eyeL', 'eyeR', 'lash', 'teeth', 'tongue', 'brow', 'hair', 'beard']) if (b.mesh[n]) b.mesh[n].visible = on; if (!on) { if (b.mesh.hijab) b.mesh.hijab.visible = false; b.glasses.visible = false; } }
   enter() { this.on = true; if (!this.body) this.dress(this.look); this.root.visible = true; this.k = {}; this.v.set(0, 0, 0); const c = this.app.cam; c.fov = this.fov(); c.clearViewOffset(); }
-  leave() { this.on = false; this.root.visible = false; this.k = {}; this.stick = [0, 0]; this.target = null; this.act = null; if (this.hold) this.release(V(0, 0, 0)); this.app.hooks.game?.({off: 1}); }
+  leave() { this.on = false; this.root.visible = false; this.k = {}; this.target = null; this.act = null; if (this.hold) this.release(V(0, 0, 0)); this.app.hooks.game?.({off: 1}); }
   fov() { const a = this.app.w / this.app.h; return a < .8 ? 78 : a < 1.3 ? 72 : 64; }
   turn(dx, dy) { this.yaw -= dx; this.pitch = clamp(this.pitch - dy, -1.32, 1.35); this.tw = (this.tw || 0) - dx; }
   key(code, down) { const n = KEYS[code]; if (n) { this.k[n] = down; return true; } if (!down) return false; const f = {Space: 'jump', KeyE: 'use', KeyF: 'throw', KeyB: 'boo', KeyJ: 'joke', KeyH: 'five', KeyG: 'drop', KeyV: 'view', KeyL: 'lights', KeyQ: 'call'}[code]; if (!f) return false; this.do(f); return true; }
@@ -65,7 +65,7 @@ export class Player {
   /* every frame */
   update(dt) {
     if (this.soon?.length) { const due = []; this.soon = this.soon.filter(x => { x.t -= dt; if (x.t > 0) return true; due.push(x.fn); return false; }); due.forEach(f => f()); }
-    const a = this.app, k = this.k, sx = (k.r ? 1 : 0) - (k.l ? 1 : 0) + this.stick[0], sy = (k.f ? 1 : 0) - (k.b ? 1 : 0) + this.stick[1], L = Math.hypot(sx, sy), run = (k.run || Math.hypot(...this.stick) > .92) && sy > .1, sp = (run ? 5.0 : 2.7) * Math.min(1, L), f = this.fwd(), r = V(-f.z, 0, f.x), w = L > .01 ? f.multiplyScalar(sy / L).addScaledVector(r, sx / L).multiplyScalar(sp) : V(), ac = 1 - Math.exp(-dt * (this.ground ? 13 : 3)); this.v.x += (w.x - this.v.x) * ac; this.v.z += (w.z - this.v.z) * ac;
+    const a = this.app, k = this.k, sx = (k.r ? 1 : 0) - (k.l ? 1 : 0), sy = (k.f ? 1 : 0) - (k.b ? 1 : 0), L = Math.hypot(sx, sy), run = k.run && sy > .1, sp = (run ? 5.0 : 2.7) * Math.min(1, L), f = this.fwd(), r = V(-f.z, 0, f.x), w = L > .01 ? f.multiplyScalar(sy / L).addScaledVector(r, sx / L).multiplyScalar(sp) : V(), ac = 1 - Math.exp(-dt * (this.ground ? 13 : 3)); this.v.x += (w.x - this.v.x) * ac; this.v.z += (w.z - this.v.z) * ac;
     const LU = this.lunge; if (LU) { LU.t += dt; const c = LU.p.root.position, dx = c.x - this.pos.x, dz = c.z - this.pos.z, d = Math.hypot(dx, dz) || 1, u = LU.t / LU.T, go = clamp((d - LU.d) / Math.max(.03, LU.T - LU.t), -2.2, 5.2); this.v.x = dx / d * go; this.v.z = dz / d * go; let a = Math.atan2(dx, dz) - this.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); this.yaw += a * (1 - Math.exp(-dt * 14)); if (u >= 1) { this.lunge = null; this.v.x *= .1; this.v.z *= .1; } }
     const P = this.pos, extra = []; for (const q of a.doors) extra.push(q.open < .6 ? [q.x, -2.76, .47, .05] : [q.x - .47, -2.35, .04, .42]); for (const p of a.list) if (p.root.visible) { const c = p.root.position; extra.push([c.x, c.z, .22, .22, 0, c.y + 1.7, 1]); } for (const p of a.desks) extra.push(p);
     const n = Math.ceil(Math.hypot(this.v.x, this.v.z) * dt / .12) || 1; for (let i = 0; i < n; i++) { P.x += this.v.x * dt / n; P.z += this.v.z * dt / n; const bx = P.x, bz = P.z; collide(P, R, P.y, extra); if (Math.hypot(P.x - bx, P.z - bz) > .001 && dt) { const q = V(P.x - bx, 0, P.z - bz).normalize(), into = this.v.x * q.x + this.v.z * q.z; if (into < -.5 && !LU) for (const c of a.list) if (c.away && c.root.visible && Math.hypot(c.root.position.x - P.x, c.root.position.z - P.z) < R + .30) { c.bump(q.clone().negate(), -into); if (-into > 1.6) this.shake = Math.max(this.shake, .3); } if (into < 0) { this.v.x -= q.x * into; this.v.z -= q.z * into; } } }

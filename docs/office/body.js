@@ -1,17 +1,20 @@
 // The human body: model file, photographed skin, hair, clothes, and a skeleton that sits, walks, reaches and holds things.
 // Base body, skin, hair and clothes come from the MakeHuman community (CC0).
-import * as T from '../vendor/three.module.min.js';
-import {HAIRC, SKINS, CLOTHC, faceOf} from './look.js';
+import * as T from '../vendor/three.module.min.js?v=e38a4254';
+import {HAIRC, SKINS, CLOTHC, faceOf} from './look.js?v=e38a4254';
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], smooth = t => t * t * (3 - 2 * t);
 export const UP = V(0, 1, 0), EXPR = ['smile', 'laugh', 'open', 'up', 'angry', 'blink'];
 const TYPES = {f32: Float32Array, i16: Int16Array, u16: Uint16Array, u8: Uint8Array, i8: Int8Array, u32: Uint32Array}, tq = new T.Quaternion(), tm = new T.Matrix4();
 /* ---------- pictures ---------- */
+// on phones and weak computers every picture is made smaller before it reaches the graphics card
+export const LIGHTER = {on: false}; export const VER = new URL(import.meta.url).search;
+export const shrink = async (t, max) => { const i = t.image, w = i.naturalWidth || i.width, h = i.naturalHeight || i.height, k = max / Math.max(w, h); if (k >= 1) return; const W = Math.round(w * k), H = Math.round(h * k); try { t.image = await createImageBitmap(i, {resizeWidth: W, resizeHeight: H, resizeQuality: 'medium', premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: t.flipY ? 'flipY' : 'none'}); t.flipY = false; if (t.image.width !== W) throw 0; } catch { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(i, 0, 0, W, H); t.image = c; } if (i.removeAttribute) i.removeAttribute('src'); t.needsUpdate = true; };
 let DIR = ''; const pics = {}, wait = [];
 export const pictures = () => Promise.allSettled(wait);
-const pic = (n, srgb = false, near = false) => pics[n] ||= (() => { const L = new T.TextureLoader(), t = L.load(DIR + 'looks/' + n, () => ok(), undefined, () => ok()); let ok; wait.push(new Promise(r => { ok = r; })); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = near ? 1 : 8; if (near) { t.magFilter = T.LinearFilter; t.minFilter = T.LinearFilter; t.generateMipmaps = false; } return t; })();
+const pic = (n, srgb = false, near = false) => pics[n] ||= (() => { const L = new T.TextureLoader(), t = L.load(DIR + 'looks/' + n + VER, async q => { if (LIGHTER.on) { q.source.dataReady = false; await shrink(q, n.startsWith('skin') ? 768 : 384); q.source.dataReady = true; q.needsUpdate = true; } ok(); }, undefined, () => ok()); let ok; wait.push(new Promise(r => { ok = r; })); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = near ? 1 : 8; if (near) { t.magFilter = T.LinearFilter; t.minFilter = T.LinearFilter; t.generateMipmaps = false; } return t; })();
 /* ---------- model file ---------- */
 export async function loadPeople(base, note) {
-  DIR = base; const head = await (await fetch(base + 'people.json')).json(), res = await fetch(base + 'people.bin?' + head.bytes); if (!res.ok) throw Error('model');
+  DIR = base; const head = await (await fetch(base + 'people.json' + VER)).json(), res = await fetch(base + 'people.bin' + (VER || '?' + head.bytes)); if (!res.ok) throw Error('model');
   const chunks = []; let got = 0; for (const r = res.body.getReader(); ;) { const {done, value} = await r.read(); if (done) break; chunks.push(value); got += value.length; note(got / head.bytes); }
   const all = new Uint8Array(got); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
   const buf = all.buffer, get = ([o, n, t]) => new TYPES[t](buf, o, n), yup = (a, k = 1) => { const r = new Float32Array(a.length); for (let i = 0; i < a.length; i += 3) { r[i] = a[i] * k; r[i + 1] = a[i + 2] * k; r[i + 2] = -a[i + 1] * k; } return r; }, p3 = q => V(q[0], q[2], -q[1]), out = {};
@@ -33,7 +36,7 @@ function welded(p, idx, weld) { let m = 0; for (const w of weld) if (w > m) m = 
 
 /* ---------- recorded human movement (CMU motion capture database, mocap.cs.cmu.edu) ---------- */
 export const MOVES = {clips: {}};
-export async function loadMoves(base) { const h = await (await fetch(base + 'moves.json')).json(), b = await (await fetch(base + 'moves.bin')).arrayBuffer(), n = h.bones.length; MOVES.bones = h.bones; MOVES.hip = h.hip; for (const [k, c] of Object.entries(h.clips)) MOVES.clips[k] = {...c, q: new Int16Array(b, c.q, c.n * n * 4), r: new Float32Array(b, c.r, c.n * 3)}; }
+export async function loadMoves(base) { const h = await (await fetch(base + 'moves.json' + VER)).json(), b = await (await fetch(base + 'moves.bin' + VER)).arrayBuffer(), n = h.bones.length; MOVES.bones = h.bones; MOVES.hip = h.hip; for (const [k, c] of Object.entries(h.clips)) MOVES.clips[k] = {...c, q: new Int16Array(b, c.q, c.n * n * 4), r: new Float32Array(b, c.r, c.n * 3)}; }
 const S0 = new T.Quaternion(), S1 = new T.Quaternion();
 // one moment of a clip: bones as whole-body rotations, plus where the hips are
 function sample(c, f, Q, r) { const n = MOVES.bones.length; if (c.loop) f = ((f % c.n) + c.n) % c.n; else f = clamp(f, 0, c.n - 1.001); const i = Math.floor(f), j = c.loop ? (i + 1) % c.n : Math.min(c.n - 1, i + 1), u = f - i, q = c.q; for (let k = 0; k < n; k++) { const a = (i * n + k) * 4, b = (j * n + k) * 4; S0.set(q[a], q[a + 1], q[a + 2], q[a + 3]); S1.set(q[b], q[b + 1], q[b + 2], q[b + 3]); if (S0.dot(S1) < 0) S1.set(-S1.x, -S1.y, -S1.z, -S1.w); Q[k].set(lerp(S0.x, S1.x, u), lerp(S0.y, S1.y, u), lerp(S0.z, S1.z, u), lerp(S0.w, S1.w, u)).normalize(); } r.set(lerp(c.r[i * 3], c.r[j * 3], u), lerp(c.r[i * 3 + 1], c.r[j * 3 + 1], u), lerp(c.r[i * 3 + 2], c.r[j * 3 + 2], u)); }
