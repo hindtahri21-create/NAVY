@@ -1,1 +1,56 @@
-# NAVY
+<div dir="rtl">
+
+# NAVY: شركة تسويق كيخدمو فيها موظفين AI
+
+## كيفاش تحلها أول مرة
+
+1. فكي الضغط على الملف (Extract All)، وحلي المجلد `NAVY` ف VS Code من **File > Open Folder**.
+2. خاص يكون عندك Python مثبت من [python.org](https://www.python.org/downloads/). فالتثبيت علّمي على **Add python.exe to PATH**.
+3. دوبل كليك على `START_NAVY.bat`، ولا كتبي ف Terminal ديال VS Code:
+
+</div>
+
+```
+.\START_NAVY.bat
+```
+
+<div dir="rtl">
+
+كتحل نافذة بوحدها. أول مرة كتبان **Demo office** بشركات وأرقام مخترعة، باش تجربي كلشي بلا خطر.
+
+## باش تولي حقيقية
+
+حلي الملف `.env` (كيتصاوب بوحدو أول مرة)، كتبي القيم مورا علامة `=`، سجلي، وعاودي شغلي NAVY.
+
+| السطر | منين كتجيبيه |
+|---|---|
+| `GEMINI_API_KEY` | مجاني من https://aistudio.google.com/apikey |
+| `GROQ_API_KEY` | احتياطي ومجاني، ماشي ضروري: https://console.groq.com/keys |
+| `GMAIL_ADDRESS` | Gmail جديد خاص ب NAVY |
+| `GMAIL_APP_PASSWORD` | شعلي التحقق بخطوتين، ومن بعد https://myaccount.google.com/apppasswords |
+| `BUSINESS_ADDRESS` | عنوان بريدي حقيقي. كيبان فآخر كل إيميل |
+| `PAYPAL_LINK` | الرابط ديال PayPal.me ديالك |
+
+المفاتيح ما تصيفطيهم لحتى واحد، وما تحطيهمش فشي شات.
+
+من بعد: **Settings > Send test**. الإرسال للشركات كيبقى مسدود حتى يوصلك الإيميل ديال التجربة.
+
+## النهار العادي
+
+1. **Start work**: الفريق كيقلب على الشركات، كيحدد الثمن، كيكتب وكيراجع.
+2. **Emails**: قراي وضغطي **Approve** ولا **Refuse**.
+3. ملي يجاوبو: **Interested**، ومن بعد **Deposit received** ملي توصلك الفلوس ف PayPal.
+4. الشيفت اللي مورا كيصاوب مسودة الموقع. ضغطي **Copy brief for Claude**، لصقيه ف Claude، وحطي النتيجة ف `clients/<اسم الكليان>/final/index.html`.
+5. **Client has it**، ومن بعد **Balance received**.
+
+## شنو خاصك تعرفي
+
+- الفريق كيخدم غير ملي يكون ال PC شاعل و Terminal محلول. **Auto** كيدير شيفت كل 4 سوايع.
+- البلدان اللي فيها **Emails locked**: شوفي القانون ديالهم قبل ما تضغطي **I checked the rules**. الفريق كيوجد النص وتقدري تستعمليه ففورم الاتصال ديالهم.
+- NAVY ما كيشوفش الحساب ديال PayPal. الفلوس اللي كتبان هي اللي أكدتيها انتي.
+- الأثمنة، الأسواق، الرتب والنقط كيتبدلو من `navy/config.py`.
+- البيانات كاينة ف `data/` و `clients/`. ديري منهم نسخة احتياطية.
+
+بيانات الشركات: OpenStreetMap contributors (ODbL).
+
+</div>
