@@ -2,6 +2,27 @@
 
 # NAVY: شركة تسويق كيخدمو فيها موظفين AI
 
+## NAVY كتطبيق (نافذة بوحدها، ماشي براوزر)
+
+1. فكي الضغط على الملف كامل (**Extract All**).
+2. ف VS Code: **File > Open Folder**، وختاري المجلد `NAVY`.
+3. حلي **Terminal > New Terminal** وكتبي:
+
+</div>
+
+```
+python app.py
+```
+
+<div dir="rtl">
+
+ولا دوبل كليك على `START_NAVY.bat`. خاص غير Python، ما كاين ما يتثبت معاه. النافذة كتتفتح ب Edge ولا Chrome لي عندك، بلا تابات وبلا شريط العنوان. ملي تسديها كيسد NAVY.
+
+- أول مرة كتبان Demo. حطي المفتاح ف **Settings** باش تولي حقيقية.
+- أول مرة تضغطي **Open in Gmail** غادي يطلب منك تدخلي ل Gmail ديال NAVY وسط هاد النافذة.
+- البيانات ديال التطبيق بوحدها، ماشي هي ديال اللينك. باش تنقليها: **Save backup** ف اللينك، حطي المفتاح ف التطبيق، ومن بعد **Restore a backup**.
+- البيانات كاينة ف `%LOCALAPPDATA%\NAVY`، برا المجلد. تقدري تبدلي المجلد بنسخة جديدة بلا ما يضيع والو.
+
 ## نسخة البراوزر (بلا تثبيت)
 
 حلي https://hindtahri21-create.github.io/NAVY/ ف Chrome على PC ديالك. بلا مفتاح كتكون **Demo office** (شركات مخترعة). بالمفتاح كتولي حقيقية.
@@ -25,18 +46,18 @@
 
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
-# نسخة الـPC (Python)
+# النسخة القديمة (Python، بلا مكتب 3D)
 
 ## كيفاش تحلها أول مرة
 
 1. فكي الضغط على الملف (Extract All)، وحلي المجلد `NAVY` ف VS Code من **File > Open Folder**.
 2. خاص يكون عندك Python مثبت من [python.org](https://www.python.org/downloads/). فالتثبيت علّمي على **Add python.exe to PATH**.
-3. دوبل كليك على `START_NAVY.bat`، ولا كتبي ف Terminal ديال VS Code:
+3. دوبل كليك على `START_OLD_EDITION.bat`، ولا كتبي ف Terminal ديال VS Code:
 
 </div>
 
 ```
-.\START_NAVY.bat
+.\START_OLD_EDITION.bat
 ```
 
 <div dir="rtl">
