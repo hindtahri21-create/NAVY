@@ -71,6 +71,7 @@ def shot(name,id,a,b,fps=30):
     c=fit(id,a,b);c=turn(c,c['h'][0]);t=np.arange(0,len(c['G'])-1,120/fps);Q=samp(quat(c['G']),t);R=samp(c['P'],t);R-=R[0]*np.array([1,0,1]);G=mat(Q);G,R=ground(G,R);CL[name]=dict(Q=quat(G),R=R,loop=0,fps=fps);print(name,len(Q))
 gait('walk0','07_01');gait('walk1','16_15',.6);gait('walk2','35_01',.2);gait('walk3','91_36',1.);gait('run','35_17',0,None,0,24)
 loop('idle0','77_02',.2,7.7);loop('idle1','18_08',2.,9.6);loop('idle2','40_11',2.5,9.)
+loop('dance0','60_08',5.,12.6,24,.5);loop('dance1','60_08',14.6,22.,24,.5)
 loop('talk','18_08',9.3,16.8,24,.5);loop('argue','80_48',1.,9.,24,.5);loop('laugh','13_14',1.6,9.4,24,.6)
 # trip: down fast, lie there, get up again
 c=fit('140_01',.9,6.6);hh=c['h'];c=turn(c,smooth(hh[:,None],40)[:,0]);q=quat(c['G']);P=c['P']

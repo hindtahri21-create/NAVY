@@ -1,7 +1,7 @@
 // The human body: model file, photographed skin, hair, clothes, and a skeleton that sits, walks, reaches and holds things.
 // Base body, skin, hair and clothes come from the MakeHuman community (CC0).
-import * as T from '../vendor/three.module.min.js?v=e38a4254';
-import {HAIRC, SKINS, CLOTHC, faceOf} from './look.js?v=e38a4254';
+import * as T from '../vendor/three.module.min.js?v=824f867f';
+import {HAIRC, SKINS, CLOTHC, faceOf} from './look.js?v=824f867f';
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], smooth = t => t * t * (3 - 2 * t);
 export const UP = V(0, 1, 0), EXPR = ['smile', 'laugh', 'open', 'up', 'angry', 'blink'];
 const TYPES = {f32: Float32Array, i16: Int16Array, u16: Uint16Array, u8: Uint8Array, i8: Int8Array, u32: Uint32Array}, tq = new T.Quaternion(), tm = new T.Matrix4();

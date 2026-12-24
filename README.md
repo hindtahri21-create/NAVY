@@ -72,3 +72,4 @@ The data used in this project was obtained from mocap.cs.cmu.edu. The database w
 
 الأصوات تسجيلات حقيقية CC0: Meta Open Sound، Kenney Impact وRPG Audio، وLavender CC0 sounds وpacks CC0 أخرى من free-sfx-library.
 أصوات الموظفين مولدة بـ Kokoro 82M (Apache 2.0).
+موسيقى Red Night: Lost and Found - Lounge (BB, Lavender CC0 sounds).
