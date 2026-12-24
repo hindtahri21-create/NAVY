@@ -82,13 +82,21 @@ def audit(website):
     return out
 
 
-def overpass(sector, latlon):
-    f, (lat, lon) = C.SECTORS[sector]["osm"], latlon
-    area = f"(around:6000,{lat},{lon})"
-    q = "[out:json][timeout:40];(" + "".join(f'nwr{f}["name"]["{k}"]{area};' for k in ("email", "contact:email")) + ");out tags 300;"
-    r = requests.post("https://overpass-api.de/api/interpreter", data={"data": q}, headers=UA, timeout=60)
-    r.raise_for_status()
-    return r.json().get("elements", [])
+def overpass(sector, market, city):
+    f, m = C.SECTORS[sector]["osm"], C.MARKETS[market]
+    (lat, lon), a = m["cities"][city], C.AREA
+    q = f"[out:json][timeout:40][bbox:{lat - a:.3f},{lon - a:.3f},{lat + a:.3f},{lon + a:.3f}];(" + "".join(f'nwr["{k}"]["name"]{f};' for k in ("email", "contact:email")) + ");out tags 400;"
+    for url in C.MAPS:
+        try:
+            r = requests.post(url.format(map=m["map"]), data={"data": q}, headers=UA, timeout=60)
+            r.raise_for_status()
+            v = r.json()
+            if not v.get("remark"):
+                return v.get("elements", [])
+        except (requests.RequestException, ValueError):
+            pass
+        time.sleep(2)
+    raise requests.ConnectionError("no map server answered")
 
 
 def find(limit, progress=lambda s: None):
@@ -100,7 +108,7 @@ def find(limit, progress=lambda s: None):
     city = random.choice(list(m["cities"]))
     progress(f"Looking for {C.SECTORS[sector]['name'].lower()} in {city}, {m['name']}")
     try:
-        items = overpass(sector, m["cities"][city])
+        items = overpass(sector, market, city)
     except (requests.RequestException, ValueError):
         return 0, "The business map did not answer. Next try at the next shift."
     random.shuffle(items)
@@ -116,6 +124,8 @@ def find(limit, progress=lambda s: None):
         if db.val("select 1 from leads where ref=? or email=?", ref, email) or db.val("select 1 from optouts where email=?", email):
             continue
         if m.get("corp_only") and email.split("@")[1] in FREEMAIL:
+            continue
+        if m.get("generic") and not re.match(C.GENERIC, email):
             continue
         checked += 1
         site = (t.get("website") or t.get("contact:website") or t.get("url") or "").strip()

@@ -10,9 +10,9 @@ import {
 	NeutralToneMapping,
 	CustomToneMapping,
 	SRGBTransfer
-} from './three.module.min.js?v=36c4c7da';
-import { Pass, FullScreenQuad } from './Pass.js?v=36c4c7da';
-import { OutputShader } from './OutputShader.js?v=36c4c7da';
+} from './three.module.min.js?v=775201e7';
+import { Pass, FullScreenQuad } from './Pass.js?v=775201e7';
+import { OutputShader } from './OutputShader.js?v=775201e7';
 
 /**
  * This pass is responsible for including tone mapping and color space conversion

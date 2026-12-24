@@ -13,10 +13,10 @@ from . import config as C, db
 
 GAP = 75  # seconds between two emails
 FOOT = {
-    "English": "NAVY is a small web studio. Our work is made with AI and approved by the founder. Reply STOP and we will not write again.",
-    "French": "NAVY est un petit studio web. Notre travail est réalisé avec l'IA et approuvé par la fondatrice. Répondez STOP et nous ne vous écrirons plus.",
-    "Spanish": "NAVY es un pequeño estudio web. Nuestro trabajo se realiza con IA y lo aprueba la fundadora. Responda STOP y no volveremos a escribirle.",
-    "Portuguese": "A NAVY é um pequeno estúdio web. Nosso trabalho é feito com IA e aprovado pela fundadora. Responda STOP e não escreveremos novamente.",
+    "English": "NAVY is a small web studio. Our work is made with AI and approved by the founder. Your address comes from your public OpenStreetMap listing. Reply STOP and we will not write again. Privacy: https://hindtahri21-create.github.io/NAVY/docs/privacy.html",
+    "French": "NAVY est un petit studio web. Notre travail est réalisé avec l'IA et approuvé par la fondatrice. Votre adresse vient de votre fiche publique OpenStreetMap. Répondez STOP et nous ne vous écrirons plus. Confidentialité : https://hindtahri21-create.github.io/NAVY/docs/privacy.html",
+    "Spanish": "NAVY es un pequeño estudio web. Nuestro trabajo se realiza con IA y lo aprueba la fundadora. Su dirección procede de su ficha pública de OpenStreetMap. Responda STOP y no volveremos a escribirle. Privacidad: https://hindtahri21-create.github.io/NAVY/docs/privacy.html",
+    "Portuguese": "A NAVY é um pequeno estúdio web. Nosso trabalho é feito com IA e aprovado pela fundadora. Seu endereço vem do seu registro público no OpenStreetMap. Responda STOP e não escreveremos novamente. Privacidade: https://hindtahri21-create.github.io/NAVY/docs/privacy.html",
 }
 STOP = re.compile(r"\b(stop|unsubscribe|remove me|do not (?:contact|email|write)|don't (?:contact|email|write)|not interested|désabonn\w*|desinscri\w*|ne plus m|baja|no me escrib\w*|descadastr\w*|remover)\b", re.I)
 QUOTE = re.compile(r"^\s*>|^.{0,200}(wrote|a écrit|escribió|escreveu)\s*:\s*$|^-{2,}\s*original|^from:\s", re.I | re.M)

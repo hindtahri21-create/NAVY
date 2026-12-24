@@ -3,6 +3,7 @@ window.NAVY_CONFIG = {
  "MARKETS": {
   "us": {
    "name": "United States",
+   "map": "api-na",
    "region": "North America",
    "lang": "English",
    "mail": "open",
@@ -30,11 +31,48 @@ window.NAVY_CONFIG = {
     "Chicago": [
      41.878,
      -87.629
+    ],
+    "New York": [
+     40.73,
+     -73.99
+    ],
+    "Los Angeles": [
+     34.05,
+     -118.25
+    ],
+    "Miami": [
+     25.775,
+     -80.2
+    ],
+    "Seattle": [
+     47.608,
+     -122.335
+    ],
+    "Boston": [
+     42.36,
+     -71.06
+    ],
+    "Philadelphia": [
+     39.952,
+     -75.165
+    ],
+    "Houston": [
+     29.76,
+     -95.37
+    ],
+    "San Diego": [
+     32.716,
+     -117.16
+    ],
+    "Atlanta": [
+     33.75,
+     -84.39
     ]
    }
   },
   "in": {
    "name": "India",
+   "map": "api-as",
    "region": "South Asia",
    "lang": "English",
    "mail": "open",
@@ -58,11 +96,32 @@ window.NAVY_CONFIG = {
     "Jaipur": [
      26.912,
      75.787
+    ],
+    "Delhi": [
+     28.614,
+     77.209
+    ],
+    "Chennai": [
+     13.083,
+     80.27
+    ],
+    "Hyderabad": [
+     17.385,
+     78.487
+    ],
+    "Kochi": [
+     9.931,
+     76.267
+    ],
+    "Pune": [
+     18.52,
+     73.857
     ]
    }
   },
   "lk": {
    "name": "Sri Lanka",
+   "map": "api-as",
    "region": "South Asia",
    "lang": "English",
    "mail": "check",
@@ -87,6 +146,7 @@ window.NAVY_CONFIG = {
   },
   "jp": {
    "name": "Japan",
+   "map": "api-as",
    "region": "East Asia",
    "lang": "Japanese",
    "mail": "check",
@@ -111,6 +171,7 @@ window.NAVY_CONFIG = {
   },
   "kr": {
    "name": "South Korea",
+   "map": "api-as",
    "region": "East Asia",
    "lang": "Korean",
    "mail": "check",
@@ -135,10 +196,11 @@ window.NAVY_CONFIG = {
   },
   "fr": {
    "name": "France",
+   "map": "api",
    "region": "Europe",
    "lang": "French",
    "mail": "open",
-   "corp_only": true,
+   "generic": true,
    "price": [
     400,
     1000
@@ -159,11 +221,28 @@ window.NAVY_CONFIG = {
     "Lille": [
      50.629,
      3.057
+    ],
+    "Nantes": [
+     47.218,
+     -1.554
+    ],
+    "Toulouse": [
+     43.604,
+     1.444
+    ],
+    "Montpellier": [
+     43.611,
+     3.877
+    ],
+    "Strasbourg": [
+     48.573,
+     7.752
     ]
    }
   },
   "uk": {
    "name": "United Kingdom",
+   "map": "api",
    "region": "Europe",
    "lang": "English",
    "mail": "check",
@@ -189,6 +268,7 @@ window.NAVY_CONFIG = {
   },
   "es": {
    "name": "Spain",
+   "map": "api",
    "region": "Europe",
    "lang": "Spanish",
    "mail": "check",
@@ -213,6 +293,7 @@ window.NAVY_CONFIG = {
   },
   "br": {
    "name": "Brazil",
+   "map": "api-sa",
    "region": "Latin America",
    "lang": "Portuguese",
    "mail": "check",
@@ -237,6 +318,7 @@ window.NAVY_CONFIG = {
   },
   "mx": {
    "name": "Mexico",
+   "map": "api-na",
    "region": "Latin America",
    "lang": "Spanish",
    "mail": "check",
@@ -261,6 +343,7 @@ window.NAVY_CONFIG = {
   },
   "co": {
    "name": "Colombia",
+   "map": "api-sa",
    "region": "Latin America",
    "lang": "Spanish",
    "mail": "check",
@@ -285,6 +368,7 @@ window.NAVY_CONFIG = {
   },
   "ma": {
    "name": "Morocco",
+   "map": "api-af",
    "region": "Morocco",
    "lang": "French",
    "mail": "check",
@@ -308,6 +392,18 @@ window.NAVY_CONFIG = {
     "Rabat": [
      34.021,
      -6.841
+    ],
+    "Marrakesh": [
+     31.63,
+     -7.99
+    ],
+    "Agadir": [
+     30.42,
+     -9.598
+    ],
+    "Fes": [
+     34.034,
+     -5.0
     ]
    }
   }
@@ -315,9 +411,16 @@ window.NAVY_CONFIG = {
  "DEFAULT_MARKETS": [
   "us",
   "in",
+  "fr",
   "ma"
  ],
  "MOROCCO_SHARE": 0.1,
+ "MAPS": [
+  "https://ovp.dresel.systems/{map}/interpreter",
+  "https://overpass.private.coffee/api/interpreter"
+ ],
+ "AREA": 0.22,
+ "GENERIC": "^(info|infos|contact|contacts|bonjour|hello|hi|accueil|reception|reservation|reservations|resa|commande|commandes|boutique|magasin|hotel|restaurant|cafe|bar|agence|cabinet|office|sales|shop|mail)@",
  "SECTORS": {
   "restaurants": {
    "name": "Restaurants & cafes",
@@ -558,9 +661,9 @@ window.NAVY_CONFIG = {
   "Quality first: a true, useful sentence is worth more than ten clever ones."
  ],
  "FOOT": {
-  "English": "NAVY is a small web studio. Our work is made with AI and approved by the founder. Reply STOP and we will not write again.",
-  "French": "NAVY est un petit studio web. Notre travail est réalisé avec l'IA et approuvé par la fondatrice. Répondez STOP et nous ne vous écrirons plus.",
-  "Spanish": "NAVY es un pequeño estudio web. Nuestro trabajo se realiza con IA y lo aprueba la fundadora. Responda STOP y no volveremos a escribirle.",
-  "Portuguese": "A NAVY é um pequeno estúdio web. Nosso trabalho é feito com IA e aprovado pela fundadora. Responda STOP e não escreveremos novamente."
+  "English": "NAVY is a small web studio. Our work is made with AI and approved by the founder. Your address comes from your public OpenStreetMap listing. Reply STOP and we will not write again. Privacy: https://hindtahri21-create.github.io/NAVY/docs/privacy.html",
+  "French": "NAVY est un petit studio web. Notre travail est réalisé avec l'IA et approuvé par la fondatrice. Votre adresse vient de votre fiche publique OpenStreetMap. Répondez STOP et nous ne vous écrirons plus. Confidentialité : https://hindtahri21-create.github.io/NAVY/docs/privacy.html",
+  "Spanish": "NAVY es un pequeño estudio web. Nuestro trabajo se realiza con IA y lo aprueba la fundadora. Su dirección procede de su ficha pública de OpenStreetMap. Responda STOP y no volveremos a escribirle. Privacidad: https://hindtahri21-create.github.io/NAVY/docs/privacy.html",
+  "Portuguese": "A NAVY é um pequeno estúdio web. Nosso trabalho é feito com IA e aprovado pela fundadora. Seu endereço vem do seu registro público no OpenStreetMap. Responda STOP e não escreveremos novamente. Privacidade: https://hindtahri21-create.github.io/NAVY/docs/privacy.html"
  }
 };
