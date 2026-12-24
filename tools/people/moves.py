@@ -75,11 +75,47 @@ loop('talk','18_08',9.3,16.8,24,.5);loop('argue','80_48',1.,9.,24,.5);loop('laug
 # trip: down fast, lie there, get up again
 c=fit('140_01',.9,6.6);hh=c['h'];c=turn(c,smooth(hh[:,None],40)[:,0]);q=quat(c['G']);P=c['P']
 n1=int(.95*30);u=np.linspace(0,1,n1);t1=(len(q)-1-60)*(1-u**1.9);n2=26;t2=np.linspace(0,8,n2);n3=int((len(q)-1)/120/1.45*30);t3=np.linspace(8,len(q)-2,n3);t=np.concatenate([t1,t2,t3]);Q=samp(q,t);R=samp(P,t);R-=R[0]*np.array([1,0,1]);e=(R[-1]-R[0])*np.array([1,0,1]);R-=e*np.linspace(0,1,len(R))[:,None]**2;Q=np.concatenate([Q]);G=mat(nz(Q));G,R=ground(G,R);CL['trip']=dict(Q=quat(G),R=R,loop=0,fps=30);print('trip',len(Q)/30,'s, lies',R[:,1].min())
+
+# sitting down and getting up: hips start or end over the chair, feet stay planted
+def seat(name,id,a,b,fps=30,up=True,mir=False):
+    c=fit(id,a,b);c=turn(c,np.median(c['h'][:40] if up else c['h'][-40:]));t=np.arange(0,len(c['G'])-1,120/fps);Q=samp(quat(c['G']),t);R=samp(c['P'],t);R=R-(R[0] if up else R[-1])*np.array([1,0,1]);G=mat(Q);G,R=ground(G,R);CL[name]=dict(Q=quat(G),R=R,loop=0,fps=fps,go=float(R[-1,2] if up else R[0,2]));print(name,len(Q)/fps,'s hips',R[[0,len(R)//4,len(R)//2,-1]].round(2).tolist())
+seat('rise','111_10',.75,2.15);seat('sit','113_15',1.0,3.1,up=False)
+shot('shove','23_12',.0,1.25);shot('scared','79_73',.0,2.2);shot('yawn','111_32',.2,5.4)
+# standing straight: head over the hips, hips over the feet, knees almost straight
+ix={n:i for i,n in enumerate(NB)}
+def upright(n):
+    c=CL[n];G=mat(c['Q']);P=fk(G,c['R']*0)
+    pit=lambda a,b:np.mean(np.arctan2((P[b]-P[a])[:,2],(P[b]-P[a])[:,1]))
+    mid=(P['foot_l']+P['foot_r'])/2;hip=P['pelvis'];ch=P['spine_03'];L=np.mean(np.arctan2((hip-mid)[:,2]-.03,(hip-mid)[:,1]));T=np.mean(np.arctan2((P['neck_01']-hip)[:,2],(P['neck_01']-hip)[:,1]));K=[]
+    for s_ in 'lr':a=P['calf_'+s_]-P['thigh_'+s_];b=P['foot_'+s_]-P['calf_'+s_];K.append(np.degrees(np.arccos(np.clip((a*b).sum(1)/np.linalg.norm(a,axis=1)/np.linalg.norm(b,axis=1),-1,1))).mean())
+    return np.degrees([L,T]).round(1),np.round(K,1)
+
+def straighten(n,keep=.35):
+    c=CL[n];G=mat(c['Q']);R=c['R'];P=fk(G,R);mid=(P['foot_l']+P['foot_r'])/2;hip=P['pelvis'].copy();off=(hip-mid);z0=off[:,2].mean();dz=-(z0-.015);D={}
+    # as tall as the straighter leg allows
+    N=np.repeat([[0,0,dz]],len(R),0);up=np.full(len(R),9.)
+    for s_ in 'lr':
+        t=P['thigh_'+s_]+N;f=P['foot_'+s_];L=np.linalg.norm(RH['calf_'+s_]-RH['thigh_'+s_])+np.linalg.norm(RH['foot_'+s_]-RH['calf_'+s_]);h=np.linalg.norm((t-f)[:,[0,2]],axis=1);up=np.minimum(up,np.sqrt(np.maximum(1e-6,(L*.9965)**2-h**2))-(t-f)[:,1])
+    N[:,1]=smooth(up[:,None],8)[:,0]-.002
+    for s_ in 'lr':
+        A=P['thigh_'+s_]+N;T=P['foot_'+s_];la=np.linalg.norm(RH['calf_'+s_]-RH['thigh_'+s_]);lb=np.linalg.norm(RH['foot_'+s_]-RH['calf_'+s_])
+        for i in range(len(R)):
+            d=T[i]-A[i];l=min(np.linalg.norm(d),(la+lb)*.9985);d=d/np.linalg.norm(d);cs=np.clip((la*la+l*l-lb*lb)/(2*la*l),-1,1);h=la*np.sqrt(1-cs*cs);old=P['calf_'+s_][i]-P['thigh_'+s_][i];fw=G[i,ix['foot_'+s_]]@(RH['ball_'+s_]-RH['foot_'+s_]);fw=fw*np.array([1,0,1]);k=fw-d*(fw@d);k/=np.linalg.norm(k);E=A[i]+d*la*cs+k*h;e2=A[i]+d*l
+            a_=ix['thigh_'+s_];b_=ix['calf_'+s_];G[i,a_]=arc(old,E-A[i])@G[i,a_];G[i,b_]=arc(P['foot_'+s_][i]-P['calf_'+s_][i],e2-E)@G[i,b_]
+    # chest over the hips
+    P2=fk(G,R*0);T_=np.mean(np.arctan2((P2['neck_01']-P2['pelvis'])[:,2],(P2['neck_01']-P2['pelvis'])[:,1]));q=-(T_-np.radians(3.0))
+    for j,b in enumerate(('spine_01','spine_02','spine_03','neck_01','head','clavicle_l','clavicle_r','upperarm_l','upperarm_r','lowerarm_l','lowerarm_r','hand_l','hand_r')):
+        w=q*min(1,(j+1)/3)*(.6 if b in('neck_01','head') else 1)
+        if 'arm' in b or 'hand' in b:w*=.0
+        G[:,ix[b]]=ax([1,0,0],w)@G[:,ix[b]]
+    R=R+N;G,R=ground(G,R);c['Q']=quat(G);R[:,[0,2]]-=R[:,[0,2]].mean(0);c['R']=R
+for n in('idle0','idle1','talk','argue'):straighten(n)
+for n in('idle0','idle1','idle2','talk','argue','laugh'):print(n,'legs lean, torso lean, knees',upright(n))
 blob=bytearray();head={'bones':NB,'hip':float(RH['pelvis'][1]),'clips':{}}
 for n,c in CL.items():
     while len(blob)%4:blob.append(0)
     o=len(blob);blob.extend((nz(c['Q'])*32767).round().astype('<i2').tobytes());
     while len(blob)%4:blob.append(0)
-    r=len(blob);blob.extend((c['R']*np.array([1,1,1])).astype('<f4').tobytes());head['clips'][n]=dict(n=len(c['Q']),q=o,r=r,**{k:c[k] for k in('loop','dist','dur','fps') if k in c})
+    r=len(blob);blob.extend((c['R']*np.array([1,1,1])).astype('<f4').tobytes());head['clips'][n]=dict(n=len(c['Q']),q=o,r=r,**{k:c[k] for k in('loop','dist','dur','fps','go') if k in c})
 open(OUT+'/moves.bin','wb').write(blob);json.dump(head,open(OUT+'/moves.json','w'),separators=(',',':'));print('KB',len(blob)/1000)
 import pickle;pickle.dump((CL,NB),open('/tmp/ppl/cl.pkl','wb'))
