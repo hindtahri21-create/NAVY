@@ -4,10 +4,10 @@ import {
 	Timer,
 	Vector2,
 	WebGLRenderTarget
-} from './three.module.min.js?v=da88ad0a';
-import { CopyShader } from './CopyShader.js?v=da88ad0a';
-import { ShaderPass } from './ShaderPass.js?v=da88ad0a';
-import { ClearMaskPass, MaskPass } from './MaskPass.js?v=da88ad0a';
+} from './three.module.min.js?v=22a00cb0';
+import { CopyShader } from './CopyShader.js?v=22a00cb0';
+import { ShaderPass } from './ShaderPass.js?v=22a00cb0';
+import { ClearMaskPass, MaskPass } from './MaskPass.js?v=22a00cb0';
 
 /**
  * Used to implement post-processing effects in three.js.

@@ -85,10 +85,10 @@ def audit(website):
 def overpass(sector, market, city):
     f, m = C.SECTORS[sector]["osm"], C.MARKETS[market]
     (lat, lon), a = m["cities"][city], C.AREA
-    q = f"[out:json][timeout:40][bbox:{lat - a:.3f},{lon - a:.3f},{lat + a:.3f},{lon + a:.3f}];(" + "".join(f'nwr["{k}"]["name"]{f};' for k in ("email", "contact:email")) + ");out tags 400;"
+    q = f'[out:json][timeout:60][bbox:{lat - a:.3f},{lon - a:.3f},{lat + a:.3f},{lon + a:.3f}];nwr[~"^(contact:)?email$"~"@"]["name"]{f};out tags 400;'
     for url in C.MAPS:
         try:
-            r = requests.post(url.format(map=m["map"]), data={"data": q}, headers=UA, timeout=60)
+            r = requests.post(url.format(map=m["map"]), data={"data": q}, headers=UA, timeout=75)
             r.raise_for_status()
             v = r.json()
             if not v.get("remark"):

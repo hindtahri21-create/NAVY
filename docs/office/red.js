@@ -1,8 +1,8 @@
 // Red Night: a lounge below the office, reached by the lift. Neon, music, and a wall of toys to hit people with.
-import * as T from '../vendor/three.module.min.js?v=da88ad0a';
-import {V, clamp, lerp, rnd, pick} from './body.js?v=da88ad0a';
-import {canvasTex, ITEMS} from './things.js?v=da88ad0a';
-import {SOLID} from './map.js?v=da88ad0a';
+import * as T from '../vendor/three.module.min.js?v=22a00cb0';
+import {V, clamp, lerp, rnd, pick} from './body.js?v=22a00cb0';
+import {canvasTex, ITEMS} from './things.js?v=22a00cb0';
+import {SOLID} from './map.js?v=22a00cb0';
 export const RED = {x: 0, z: 40, w: 5.2, d: 4.4, h: 3.3}, inRed = z => z > 25;
 // how each toy is held and swung: length, and the sound it makes
 export const TOOLS = {bat: ['Foam bat', .74, 'foam'], hammer: ['Toy hammer', .50, 'boing'], chicken: ['Rubber chicken', .50, 'squeak'], fan: ['Paper fan', .46, 'papersl'], noodle: ['Pool noodle', 1.02, 'foam'], pillow: ['Pillow', .50, 'pillow']};

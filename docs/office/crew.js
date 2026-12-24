@@ -1,10 +1,10 @@
 // One employee: works, walks, eats, slacks off, and reacts to the founder.
-import * as T from '../vendor/three.module.min.js?v=da88ad0a';
-import {Body, REST, NUM, HEADK, VEC, FACE, V, UP, clamp, lerp, rnd, pick} from './body.js?v=da88ad0a';
-import {lookOf} from './look.js?v=da88ad0a';
-import {ITEMS, Surface, isFood, isDrink} from './things.js?v=da88ad0a';
-import {collide} from './map.js?v=da88ad0a';
-import {TOOLS} from './red.js?v=da88ad0a';
+import * as T from '../vendor/three.module.min.js?v=22a00cb0';
+import {Body, REST, NUM, HEADK, VEC, FACE, V, UP, clamp, lerp, rnd, pick} from './body.js?v=22a00cb0';
+import {lookOf} from './look.js?v=22a00cb0';
+import {ITEMS, Surface, isFood, isDrink} from './things.js?v=22a00cb0';
+import {collide} from './map.js?v=22a00cb0';
+import {TOOLS} from './red.js?v=22a00cb0';
 // x, z, turn, height of the platform
 export const SEATS = {sales: [-5.6, 2.5, .42], writer: [-2.8, 2.9, .24], developer: [0, 3.05, 0], designer: [2.8, 2.9, -.24], researcher: [5.6, 2.5, -.42], sales2: [-6.9, -.7, .42], researcher2: [-4.15, -.4, .28], writer2: [-1.4, -.2, .1], developer2: [1.4, -.2, -.1], designer2: [4.15, -.4, -.28], qa: [6.9, -.7, -.42], sales3: [-5.7, -3.9, .32, .4], qa2: [-2.95, -3.7, .16, .4], ceo: [0, -4.1, 0, .4], accountant: [2.95, -3.7, -.16, .4], care: [5.7, -3.9, -.32, .4]};
 export const LINES = {work: ['Good morning, this is Navy.', 'We can have your website ready this week.', "I'll send you the design today.", 'What colours do you like?', 'Let me check that for you.', 'Perfect, talk soon!', 'Tell me about your shop.', 'Yes, we can do your restaurant too.'], belly: ['Ow! My stomach!', 'Why, boss?!', 'Okay! I get it!'], hello: ['Hi boss!', 'Good to see you.', 'Need something?', 'Welcome back!'], joke: ['Ha! Good one!', "Stop, I can't breathe!", "I'm stealing that one.", 'You should do stand-up!'], slap: ['Hey!', 'Ouch! What was that for?', 'Boss!', 'My face!'], slap2: ['Again?!', "I'm telling the CEO!", "I'll remember this at bonus time."], slap3: ["Okay, okay, I'm working!", 'Truce! Truce!'], five: ['Yes! High five!', 'Team Navy!', 'Boom!'], coffee: ["You're the best boss.", 'Exactly what I needed.', 'Mm, thank you.'], ball: ['Who threw that?', 'Nice shot...', 'Very mature, boss.'], tickle: ['Ha ha, that tickles!', 'Stop it!'], nose: ['Boop yourself.', 'My nose, really?'], hair: ['Careful with the hair!', 'It took me an hour.'], shoulder: ['Yes, boss?', "I'm on it."], move: ['Hey, my desk!', 'I just cleaned that.', 'Okay, better there.'], style: ['Do I look good?', 'I love it!', 'New me!'], bye: ['It was an honour.'], promo: ['Thank you, boss!', "I won't let you down!"],

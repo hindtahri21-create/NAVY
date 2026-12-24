@@ -8,10 +8,10 @@ import {
 	Vector2,
 	Vector3,
 	WebGLRenderTarget
-} from './three.module.min.js?v=da88ad0a';
-import { Pass, FullScreenQuad } from './Pass.js?v=da88ad0a';
-import { CopyShader } from './CopyShader.js?v=da88ad0a';
-import { LuminosityHighPassShader } from './LuminosityHighPassShader.js?v=da88ad0a';
+} from './three.module.min.js?v=22a00cb0';
+import { Pass, FullScreenQuad } from './Pass.js?v=22a00cb0';
+import { CopyShader } from './CopyShader.js?v=22a00cb0';
+import { LuminosityHighPassShader } from './LuminosityHighPassShader.js?v=22a00cb0';
 
 /**
  * This pass is inspired by the bloom pass of Unreal Engine. It creates a
