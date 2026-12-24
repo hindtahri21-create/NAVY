@@ -1,6 +1,6 @@
 // The building: a model with real surfaces and light worked out in advance, the city outside, and what you can bump into.
-import * as T from '../vendor/three.module.min.js?v=775201e7';
-import {V, LIGHTER, VER, shrink} from './body.js?v=775201e7';
+import * as T from '../vendor/three.module.min.js?v=21a5f64d';
+import {V, LIGHTER, VER, shrink} from './body.js?v=21a5f64d';
 const SURF = {oak: 1, walnut: 1, concrete: 1, carpet: 1, terrazzo: 1, tile: 1, plaster: 1, fabric: 1, leather: 1, metal: 1};
 export const GLOWS = ['strip', 'strip2', 'led', 'bulb', 'screen'];
 // light of each group of lamps, mixed live: ceiling, warm lamps, daylight

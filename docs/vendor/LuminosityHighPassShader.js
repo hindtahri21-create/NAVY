@@ -1,6 +1,6 @@
 import {
 	Color
-} from './three.module.min.js?v=775201e7';
+} from './three.module.min.js?v=21a5f64d';
 
 /**
  * @module LuminosityHighPassShader
