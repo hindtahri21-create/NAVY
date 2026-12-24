@@ -2,7 +2,7 @@
 {
 const C = window.NAVY_CONFIG, esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0'), today = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const now = () => { const d = new Date(); return `${today(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+const now = t => { const d = t ? new Date(t) : new Date(); return `${today(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
 const wait = ms => new Promise(r => setTimeout(r, ms)), pick = a => a[Math.floor(Math.random() * a.length)], usd = n => '$' + Number(n).toLocaleString('en-US');
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -122,11 +122,21 @@ const buildStep = async p => { const l = lead(p.lead_id), B = p.by = {writer: as
   rest(B.designer, `Look for ${l.name} is ready`); say(B.developer, `Building the website of ${l.name}`); await task(); const html = page(l, copy, d), bad = []; rest(B.developer, `Draft for ${l.name} is built`); say(B.qa, `Checking the website of ${l.name}`); await task();
   if (/lorem ipsum|\[[^\]]{2,40}\]|TODO|XXX/i.test(html)) bad.push('Placeholder text was left in the website'); if (copy.sections.length < 2) bad.push('The website has fewer than two sections'); if (!copy.description) bad.push('The search description of the website is empty');
   if (bad.length) { bad.forEach(b => award('error', b, B.writer)); p.note = 'Next shift will redo it: ' + bad.join('; '); rest(B.qa, `Website of ${l.name} goes back`); } else { Object.assign(p, {status: 'review', copy, look: d, note: ''}); rest(B.qa, `Draft for ${l.name} passed the checks`); } };
+/* Start work keeps the team on duty: one round after another until today's emails are ready, then again when there is something to do */
+let nextTry = 0, mine = !navigator.locks; // only one window may run the team
+if (!mine) navigator.locks.request('navy-team', () => { mine = true; if (!working) boot(); return new Promise(() => {}); });
+const fit = () => D.leads.filter(l => l.status === 'ready' && (demo || openMarket(l.market))).length;
+const wanted = () => D.leads.filter(l => l.status === 'ready').length >= 30 ? 0 : Math.max(0, CAP - fit() - (demo ? 0 : sentToday()));
+const toDo = () => wanted() > 0 || D.projects.some(p => p.status === 'building') || D.leads.some(l => l.status === 'interested' && !l.next);
+const mark = () => [D.leads.length, D.leads.filter(l => l.status === 'ready').length, D.leads.filter(l => l.next).length, D.projects.filter(p => p.status === 'building').length].join();
+const duty = () => !D.auto ? '' : !mine ? 'NAVY is open in another window. The team works there.' : working ? '' : !toDo() ? (fit() ? `${fit()} ${fit() === 1 ? 'email is' : 'emails are'} ready for you. Send and the team continues when there is room for more.` : `${CAP} emails are sent today. The team continues tomorrow, or when a company says yes.`) : nextTry - Date.now() > 20000 ? `${D.last?.text || ''} The team tries again by itself at ${now(nextTry).slice(11, 16)}.` : 'The next round starts in a moment.';
+const tick = async () => { if (!D.auto || working || !mine || Date.now() < nextTry || !toDo()) return; const was = mark(); await shift(); const t = D.last.text;
+  if (/refused the key|Check the key|does not know this model/.test(t)) { D.auto = false; save(); } else nextTry = Date.now() + (/Daily free limit/.test(t) ? 60 : /too many requests|Could not reach|unreadable|error|problem/.test(t) || mark() === was ? 10 : .05) * 6e4; };
 const shift = async () => { working = true; stopping = false; let msg = 'Shift finished';
   try { say('ceo', 'Planning the shift'); await task(); rest('ceo', 'The plan is ready'); const sum = j => crew(j).reduce((a, s) => a + C.BATCH[s.rank], 0), todo = () => D.leads.filter(l => ['found', 'priced'].includes(l.status));
     await Promise.all([pool(D.projects.filter(p => p.status === 'building'), 2, buildStep), pool(D.leads.filter(l => l.status === 'interested' && !l.next), 1, careStep), (async () => {
-      const room = Math.min(sum('researcher'), sum('sales')) - todo().length; if (room > 0 && !stopping) { const R = crew('researcher'); await Promise.all(R.map(async (s, i) => { const n = Math.floor(room / R.length) + (i < room % R.length ? 1 : 0); if (n) { say(s.role, 'Opening the business map'); await wait(i * (quick ? 0 : 1200)); rest(s.role, await find(n, s.role)); } })); }
-      await pool(todo().reverse().slice(0, sum('sales')), 3, async l => { if (l.status === 'found') await priceStep(l); await emailStep(l); }); })()]);
+      const room = Math.min(sum('researcher'), sum('sales'), wanted()) - todo().length; if (room > 0 && !stopping) { const R = crew('researcher'); await Promise.all(R.map(async (s, i) => { const n = Math.floor(room / R.length) + (i < room % R.length ? 1 : 0); if (n) { say(s.role, 'Opening the business map'); await wait(i * (quick ? 0 : 1200)); rest(s.role, await find(n, s.role)); } })); }
+      await pool(todo().reverse().slice(0, Math.min(sum('sales'), wanted())), 3, async l => { if (l.status === 'found') await priceStep(l); await emailStep(l); }); })()]);
     say('accountant', 'Checking the payments'); await task(); rest('accountant', 'Accounts are up to date'); if (stopping) msg = 'Shift stopped by the founder';
   } catch (x) { msg = x instanceof AIStop ? x.message : 'The shift stopped because of a problem. Start it again.'; if (!(x instanceof AIStop)) console.error(x); }
   if (!D.cast) { D.cast = 1; Object.keys(C.TEAM).forEach((role, i) => { const s = who(role); if (s && s.gen === 1) s.name = C.NAMES[i]; else if (!s) D.staff.push({role, name: C.NAMES[i], rank: 0, points: 0, gen: 1, lessons: [], status: 'Ready to work', busy: 0}); }); } Object.keys(C.TEAM).forEach(role => { if (!who(role)) { const taken = [...D.staff, ...D.former].map(x => x.name); D.staff.push({role, name: C.NAMES.find(n => !taken.includes(n)) || role, rank: 0, points: 0, gen: 1, lessons: [], status: 'Ready to work', busy: 0}); } }); D.staff.forEach(s => { if (s.busy) Object.assign(s, {busy: 0, status: 'Ready for the next task'}); }); D.last = {at: now(), text: msg}; say('ceo', msg, 0); working = stopping = false; };
@@ -177,8 +187,8 @@ const pay = (p, kind, amount) => { const l = lead(p.lead_id), y = {id: id(), pro
 const paid = p => D.payments.filter(y => y.project_id === p.id && y.kind !== 'monthly').reduce((a, y) => a + y.amount, 0), monthPaid = p => D.payments.some(y => y.project_id === p.id && y.kind === 'monthly' && y.at.startsWith(today().slice(0, 7)));
 const toggle = (a, k) => a.includes(k) ? a.filter(x => x !== k) : [...a, k];
 const DO = {
-  start: () => working ? [0, 'The team is already working.'] : (shift(), [1, 'The shift has started.']), stop: () => (stopping = true, [1, 'The team stops after the current task.']),
-  auto: () => { D.auto = !D.auto; D.autoLast = 0; return [1, D.auto ? 'Auto is on while this page stays open.' : 'Auto is off.']; }, promote, fire,
+  start: () => { if (!mine) return [0, 'NAVY is open in another window. Close that one first.']; D.auto = true; nextTry = 0; if (!working) tick(); else stopping = false; return [1, working ? 'The team is working. It continues by itself until you press Stop work.' : duty()]; }, stop: () => { D.auto = false; if (working) stopping = true; return [1, working ? 'The team stops after the current task.' : 'The team is off.']; },
+  promote, fire,
   approve: i => demo && step(i, ['ready'], 'sent', {sent_at: now()}) ? [1, 'Demo: marked as sent. No real email left.'] : [0, lead(i) && blocked(lead(i)) || NO[1]],
   approve_all: () => { const r = D.leads.filter(l => l.status === 'ready'); return demo ? (r.forEach(l => DO.approve(l.id)), [1, `${r.length} approved.`]) : NO; },
   reject: i => step(i, ['ready'], 'rejected') ? [1, 'Email refused.'] : NO, manual: i => step(i, ['ready'], 'sent', {sent_at: now()}) ? [1, 'Marked as contacted.'] : NO,
@@ -221,7 +231,7 @@ ${cfg.key ? btn('Remove the key', 'forget_key', '', 'bad', 1) : ''}</section><se
   state() {
     const months = [], d = new Date(); for (let i = 5; i >= 0; i--) { const k = today(new Date(d.getFullYear(), d.getMonth() - i, 1)).slice(0, 7); months.push({month: k, total: D.payments.filter(y => y.at.startsWith(k)).reduce((a, y) => a + y.amount, 0)}); }
     const n = (k, v, st) => D.leads.filter(l => l[k] === v && st.includes(l.status)).length, YES = ['interested', 'won'];
-    return {demo, founder: cfg.founder, working, stopping, auto: D.auto, auto_hours: 4, last_shift: D.last, former: D.former, activity: D.activity, months,
+    return {demo, founder: cfg.founder, working: working || D.auto && mine && toDo() && nextTry - Date.now() < 20000, stopping, auto: D.auto, duty: duty(), last_shift: D.last, former: D.former, activity: D.activity, months,
       staff: D.staff.map(s => ({...s, title: C.TEAM[s.role].title, sex: C.WOMEN.includes(s.name) ? 'f' : 'm', duty: C.TEAM[s.role].duty, rank_name: C.RANKS[s.rank], next: s.rank < 3 ? C.THRESHOLDS[s.rank + 1] : null, advice: advice(s), log: logOf(s).slice(0, 8)})),
       leads: D.leads.map(l => { const b = demo || l.status !== 'ready' ? null : blocked(l); return {...l, issues: JSON.stringify(l.issues), sector_name: C.SECTORS[l.sector].name, country: C.MARKETS[l.market].name, footer: footer(l.language), blocked: b, gmail: !demo && l.status === 'ready' && !b ? gmail(l) : null}; }),
       sectors: Object.entries(C.SECTORS).map(([k, s]) => ({key: k, name: s.name, found: D.leads.filter(l => l.sector === k).length, contacted: n('sector', k, CONTACTED), convinced: n('sector', k, YES), working: D.projects.filter(p => lead(p.lead_id).sector === k && (p.status !== 'delivered' || p.sub_active)).length})),
@@ -233,5 +243,5 @@ ${cfg.key ? btn('Remove the key', 'forget_key', '', 'bad', 1) : ''}</section><se
   }
 };
 boot();
-setInterval(() => { if (D.auto && !working && Date.now() - D.autoLast > 4 * 36e5) { D.autoLast = Date.now(); shift(); } }, 15000);
+setInterval(tick, 4000);
 }

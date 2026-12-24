@@ -32,7 +32,7 @@ python app.py
 1. مفتاح Gemini مجاني من https://aistudio.google.com/apikey
 2. Gmail جديد خاص ب NAVY، وتكوني داخلة ليه ف نفس البراوزر.
 3. **Settings**: المفتاح، سميتك، Gmail ديال NAVY، عنوان بريدي حقيقي، ورابط PayPal.me. من بعد **Check now**.
-4. **Start work**، ومن بعد **Emails > Open in Gmail > Send**، ورجعي ضغطي **I sent it**.
+4. **Start work** مرة وحدة. الفريق كيكمل بوحدو حتى يوجدو 10 إيميلات، وكيعاود يبدا ملي يكون شي ما يدار، حتى تضغطي **Stop work**. من بعد **Emails > Open in Gmail > Send**، ورجعي ضغطي **I sent it**.
 5. كل نهار: **Settings > Save backup**. إلا تمسح البراوزر كيتمسح المكتب.
 
 المفتاح ما يتحطش ف PC ديال الخدمة ولا فشي شات.

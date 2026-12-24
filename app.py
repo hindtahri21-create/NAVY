@@ -78,7 +78,8 @@ def browser():
 
 def window(exe):
     return subprocess.Popen([exe, f"--app={URL}", f"--user-data-dir={HOME / 'window'}", "--window-size=1440,900", "--start-maximized",
-                             "--no-first-run", "--no-default-browser-check", "--disable-background-mode", *sys.argv[1:]],
+                             "--no-first-run", "--no-default-browser-check", "--disable-background-mode", "--disable-background-timer-throttling",
+                             "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", *sys.argv[1:]],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
