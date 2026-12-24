@@ -1,0 +1,1 @@
+O=/home/claude/navy/docs/office; cd /tmp/ppl; rm -rf out; OUT=/tmp/ppl/out timeout 300 python3 people3.py 2>&1 | grep -E "Error|line [0-9]|MB|scarf" && cp out/people.* $O/ && rm -rf $O/looks && cp -r out/look $O/looks; node --check $O/body.js

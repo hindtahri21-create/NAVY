@@ -11,6 +11,9 @@
 الكود ديالها ف `docs/` (المكتب 3D ف `docs/office/`). إلا بدلتي `navy/config.py`، شغلي `python tools/build_web.py`.
 
 النماذج البشرية مبنية على MakeHuman (CC0)، والمكتبة three.js (MIT).
+الجلد والشعر واللحي والملابس من مكتبة مجتمع MakeHuman (CC0).
+
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
 # نسخة الـPC (Python)
 
