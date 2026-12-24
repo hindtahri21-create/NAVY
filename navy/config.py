@@ -75,11 +75,13 @@ MOROCCO_SHARE = 0.10
 
 # OpenStreetMap filters
 SECTORS = {
-    "restaurants": dict(name="Restaurants & cafes", osm='["amenity"~"^(restaurant|cafe)$"]'),
-    "shops": dict(name="Shops", osm='["shop"~"^(clothes|furniture|jewelry|gift|books|florist|shoes|bakery|interior_decoration)$"]'),
-    "offices": dict(name="Offices", osm='["office"~"^(company|lawyer|accountant|estate_agent|architect|insurance)$"]'),
-    "hotels": dict(name="Hotels & guest houses", osm='["tourism"~"^(hotel|guest_house|hostel)$"]'),
-    "beauty": dict(name="Beauty & hair", osm='["shop"~"^(beauty|hairdresser|cosmetics)$"]'),
+    "restaurants": dict(name="Restaurants & cafes", osm='["amenity"~"^(restaurant|cafe|bar|pub|ice_cream|fast_food)$"]'),
+    "shops": dict(name="Shops", osm='["shop"~"^(clothes|boutique|fabric|tailor|furniture|kitchen|carpet|curtain|antiques|art|frame|craft|jewelry|watches|bag|gift|toys|books|stationery|florist|garden_centre|shoes|bakery|pastry|confectionery|chocolate|deli|cheese|butcher|wine|tea|coffee|spices|interior_decoration|houseware|hardware|electronics|computer|mobile_phone|photo|musical_instrument|sports|outdoor|pet|optician|travel_agency|copyshop|printing|laundry|dry_cleaning)$"]'),
+    "offices": dict(name="Offices", osm='["office"~"^(company|lawyer|notary|accountant|tax_advisor|financial_advisor|estate_agent|property_management|architect|engineer|surveyor|insurance|consulting|advertising_agency|graphic_design|it|logistics|moving_company|construction_company|event_management|travel_agent|coworking|educational_institution|tutoring)$"]'),
+    "hotels": dict(name="Hotels & guest houses", osm='["tourism"~"^(hotel|guest_house|hostel|apartment|motel|camp_site|gallery)$"]'),
+    "beauty": dict(name="Beauty & hair", osm='["shop"~"^(beauty|hairdresser|cosmetics|massage|tattoo|perfumery|nails)$"]'),
+    "auto": dict(name="Cars & bikes", osm='["shop"~"^(car|car_repair|car_parts|tyres|motorcycle|motorcycle_repair|bicycle)$"]'),
+    "clinics": dict(name="Dentists & vets", osm='["amenity"~"^(dentist|veterinary)$"]'),
     "fitness": dict(name="Gyms & studios", osm='["leisure"~"^(fitness_centre|dance)$"]'),
 }
 
