@@ -1,10 +1,10 @@
 // The founder walks through the office herself: first person, keyboard and mouse or two thumbs.
 // It only touches the 3D office. The company's work runs in engine.js and never waits for anything here.
-import * as T from '../vendor/three.module.min.js?v=8d9f313d';
-import {Body, REST, NUM, VEC, V, UP, clamp, lerp, rnd} from './body.js?v=8d9f313d';
-import {ITEMS, isFood, isDrink} from './things.js?v=8d9f313d';
-import {collide, ground} from './map.js?v=8d9f313d';
-import {TOOLS, isTool} from './red.js?v=8d9f313d';
+import * as T from '../vendor/three.module.min.js?v=c9a88e91';
+import {Body, REST, NUM, VEC, V, UP, clamp, lerp, rnd} from './body.js?v=c9a88e91';
+import {ITEMS, isFood, isDrink} from './things.js?v=c9a88e91';
+import {collide, ground} from './map.js?v=c9a88e91';
+import {TOOLS, isTool} from './red.js?v=c9a88e91';
 const R = .27, EYE = 1.62, ease = t => t * t * (3 - 2 * t), KEYS = {KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run'};
 export const ME = {g: 'f', face: 'mixed', seed: 7, age: 0, full: .1, skin: 'Light', hair: 'long', hairc: 'Dark brown', beard: 'none', outfit: 'tshirt', top: 'Navy', accent: 'Navy', glasses: false, ink: 'none'};
 export class Player {
