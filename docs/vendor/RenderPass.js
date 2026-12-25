@@ -1,7 +1,7 @@
 import {
 	Color
-} from './three.module.min.js?v=81d3df42';
-import { Pass } from './Pass.js?v=81d3df42';
+} from './three.module.min.js?v=fde12170';
+import { Pass } from './Pass.js?v=fde12170';
 
 /**
  * This class represents a render pass. It takes a camera and a scene and produces

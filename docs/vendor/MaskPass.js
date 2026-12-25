@@ -1,4 +1,4 @@
-import { Pass } from './Pass.js?v=81d3df42';
+import { Pass } from './Pass.js?v=fde12170';
 
 /**
  * This pass can be used to define a mask during post processing.
